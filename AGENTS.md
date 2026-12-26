@@ -22,3 +22,19 @@ Code, comments, tests, commit messages and OpenSpec artifacts are in English.
 - Always: run lint, build and tests (when available) before finishing.
 - Ask first: adding a dependency not listed in `openspec/config.yaml`.
 - Never: disable lint rules or weaken tests to make checks pass; commit secrets; copy source code from the reference app.
+
+## OpenSpec workflow
+Code changes go through OpenSpec, except trivial fixes the user asks to make directly.
+
+- Use the OpenSpec skills: `openspec-explore`, `openspec-propose`,
+  `openspec-apply-change`, `openspec-archive-change`.
+- Get instructions from the CLI, do not invent the format:
+  `openspec instructions <artifact> --change <name>`,
+  `openspec instructions apply --change <name>`.
+- Create changes with `openspec new change <name>`, never by creating folders manually.
+- Check progress with `openspec status --change <name>`.
+- Run `openspec validate <name> --strict` after writing or editing artifacts.
+- Do not edit `openspec/specs/` directly; it is updated by sync/archive.
+- After `propose`, stop and wait for approval before `apply`.
+- Do not archive until the user confirms.
+- If a command fails, report the error instead of working around it.
