@@ -42,6 +42,13 @@ export function evaluateTrial(
   }
 }
 
+/**
+ * Classify a single channel's trial outcome from the press and match state.
+ *
+ * @param pressed whether the user pressed the channel
+ * @param match whether the channel value equals the one N trials back
+ * @returns the outcome: hit, fa, miss, or none
+ */
 function channelOutcome(pressed: boolean, match: boolean): ChannelOutcome {
   if (pressed && match) return 'hit'
   if (pressed && !match) return 'fa'
@@ -49,6 +56,14 @@ function channelOutcome(pressed: boolean, match: boolean): ChannelOutcome {
   return 'none'
 }
 
+/**
+ * Return new channel stats with the outcome applied; the input is not
+ * mutated.
+ *
+ * @param stats the current channel stats
+ * @param outcome the trial outcome to apply
+ * @returns a new stats object with the matching counter incremented
+ */
 function updateChannelStats(stats: ChannelStats, outcome: ChannelOutcome): ChannelStats {
   return {
     hits: stats.hits + (outcome === 'hit' ? 1 : 0),
