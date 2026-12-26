@@ -75,6 +75,42 @@ describe('domain gameReducer', () => {
       })
       expect(next).toBe(state)
     })
+
+    it('Start from complete with audio off resets a dirty state', () => {
+      const state: GameState = {
+        ...initialGameState,
+        phase: 'complete',
+        trialIndex: 1,
+        audioEnabled: true,
+        pressed: { pos: true, snd: true },
+        feedback: 'hit',
+        trialEvaluated: true,
+        sequence: seq([[0, 'A']]),
+      }
+      const next = gameReducer(state, {
+        type: 'Start',
+        sequence: seq([
+          [0, 'A'],
+          [1, 'B'],
+        ]),
+        audioEnabled: false,
+      })
+      expect(next).toEqual({
+        ...initialGameState,
+        phase: 'running',
+        trialIndex: 0,
+        audioEnabled: false,
+        sequence: seq([
+          [0, 'A'],
+          [1, 'B'],
+        ]),
+        pressed: { pos: false, snd: false },
+        feedback: null,
+        trialEvaluated: false,
+        stimulusVisible: true,
+        stats: emptyStats(),
+      })
+    })
   })
 
   describe('presses', () => {
@@ -117,6 +153,34 @@ describe('domain gameReducer', () => {
     it('press in idle is ignored', () => {
       const state: GameState = { ...initialGameState, phase: 'idle' }
       const next = gameReducer(state, { type: 'PressPos' })
+      expect(next).toBe(state)
+    })
+
+    it('PressSnd in idle returns the same object', () => {
+      const state: GameState = { ...initialGameState, phase: 'idle' }
+      const next = gameReducer(state, { type: 'PressSnd' })
+      expect(next).toBe(state)
+    })
+
+    it('PressSnd after Evaluate returns the same object', () => {
+      const state: GameState = {
+        ...initialGameState,
+        phase: 'running',
+        trialEvaluated: true,
+        audioEnabled: true,
+      }
+      const next = gameReducer(state, { type: 'PressSnd' })
+      expect(next).toBe(state)
+    })
+
+    it('PressSnd when snd is already pressed returns the same object', () => {
+      const state: GameState = {
+        ...initialGameState,
+        phase: 'running',
+        audioEnabled: true,
+        pressed: { pos: false, snd: true },
+      }
+      const next = gameReducer(state, { type: 'PressSnd' })
       expect(next).toBe(state)
     })
   })
@@ -296,6 +360,38 @@ describe('domain gameReducer', () => {
       const state: GameState = { ...initialGameState, phase: 'idle' }
       const next = gameReducer(state, { type: 'NextTrial' })
       expect(next).toBe(state)
+    })
+
+    it('NextTrial in stopped with trialEvaluated true returns the same object', () => {
+      const state: GameState = {
+        ...initialGameState,
+        phase: 'stopped',
+        trialEvaluated: true,
+      }
+      const next = gameReducer(state, { type: 'NextTrial' })
+      expect(next).toBe(state)
+    })
+
+    it('NextTrial to the next index clears feedback "hit"', () => {
+      const state: GameState = {
+        ...initialGameState,
+        phase: 'running',
+        sequence: seq([
+          [0, 'A'],
+          [1, 'B'],
+          [2, 'C'],
+        ]),
+        trialIndex: 0,
+        trialEvaluated: true,
+        feedback: 'hit',
+        pressed: { pos: true, snd: false },
+      }
+      const next = gameReducer(state, { type: 'NextTrial' })
+      expect(next.trialIndex).toBe(1)
+      expect(next.feedback).toBeNull()
+      expect(next.pressed).toEqual({ pos: false, snd: false })
+      expect(next.trialEvaluated).toBe(false)
+      expect(next.stimulusVisible).toBe(true)
     })
 
     it('NextTrial on the last trial completes the block', () => {

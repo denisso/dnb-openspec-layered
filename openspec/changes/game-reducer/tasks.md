@@ -2,7 +2,7 @@
 
 ## 1. Game reducer module
 
-- [ ] 1.1 Create `src/domain/gameReducer.ts` with the `GameState`,
+- [x] 1.1 Create `src/domain/gameReducer.ts` with the `GameState`,
       `GameAction`, `initialGameState` and `gameReducer` exports shown in
       design.md, importing `GamePhase` from `./types` and
       `evaluateTrial`, `isBlockCleared` and `updateBestClearedN` from
@@ -16,7 +16,7 @@
 
 ## 2. Mutation checks
 
-- [ ] 2.1 For each mutation below, apply it temporarily, confirm a test
+- [x] 2.1 For each mutation below, apply it temporarily, confirm a test
       fails, restore the original, and report the mutation name:
       `Start` accepted during running; `Start` carries N level instead
       of reading from state; `initialGameState.nLevel` is 1; `Start`
@@ -48,5 +48,5 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Run `npm run lint`, `npm run format:check`, `npm test`,
+- [x] 3.1 Run `npm run lint`, `npm run format:check`, `npm test`,
       `npm run build` and verify all pass

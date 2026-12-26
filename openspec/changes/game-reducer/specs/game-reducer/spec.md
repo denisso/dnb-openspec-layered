@@ -41,6 +41,15 @@ from the current state. `Start` is accepted from `idle`, `stopped` or
 - **WHEN** the phase is `running` and `Start` is dispatched
 - **THEN** the returned state is the same object
 
+#### Scenario: Start from complete with audio off resets a dirty state
+- **WHEN** the phase is `complete`, the trial index is 1, `audioEnabled` is
+  true, `pressed` is `{pos:true,snd:true}`, the feedback is `"hit"` and
+  `trialEvaluated` is true, and `Start` carries `audioEnabled: false`
+- **THEN** the whole state equals the expected running state: phase
+  `running`, trial index 0, `audioEnabled` false, `pressed`
+  `{pos:false,snd:false}`, feedback null, `trialEvaluated` false,
+  `stimulusVisible` true and stats empty
+
 ### Requirement: Presses are accepted only while running, before evaluation, and once per channel
 The system SHALL, on a `PressPos` or `PressSnd` action, set the
 corresponding pressed flag only when the phase is `running` and the trial
@@ -77,6 +86,21 @@ Intentional deviation: presses after Evaluate are ignored.
 
 #### Scenario: press in idle is ignored
 - **WHEN** the phase is `idle` and `PressPos` is dispatched
+- **THEN** the returned state is the same object
+
+#### Scenario: PressSnd in idle returns the same object
+- **WHEN** the phase is `idle` and `PressSnd` is dispatched
+- **THEN** the returned state is the same object
+
+#### Scenario: PressSnd after Evaluate returns the same object
+- **WHEN** `trialEvaluated` is true, the phase is `running` and `PressSnd`
+  is dispatched
+- **THEN** the returned state is the same object
+
+#### Scenario: PressSnd when snd is already pressed returns the same object
+- **WHEN** `pressed.snd` is already true, the phase is `running`,
+  `trialEvaluated` is false, `audioEnabled` is true and `PressSnd` is
+  dispatched
 - **THEN** the returned state is the same object
 
 ### Requirement: Evaluate updates stats and derives cell feedback from position
@@ -162,6 +186,19 @@ Intentional deviation: NextTrial is ignored until the trial is evaluated.
 - **WHEN** the phase is `idle` and `NextTrial` is dispatched
 - **THEN** the returned state is the same object
 
+#### Scenario: NextTrial in stopped with trialEvaluated true returns the same object
+- **WHEN** the phase is `stopped`, `trialEvaluated` is true and
+  `NextTrial` is dispatched
+- **THEN** the returned state is the same object
+
+#### Scenario: NextTrial to the next index clears feedback "hit"
+- **WHEN** the phase is `running`, the sequence has length 3, the trial
+  index is 0, `trialEvaluated` is true, the feedback is `"hit"` and
+  `NextTrial` is dispatched
+- **THEN** the trial index becomes 1, the feedback is null, the pressed
+  channels are false, `trialEvaluated` is false and `stimulusVisible` is
+  true
+
 ### Requirement: The last trial completes the block
 The system SHALL, on a `NextTrial` action in the `running` phase when
 `trialEvaluated` is true and the current trial index is the last index of
@@ -211,12 +248,6 @@ channels to false and `trialEvaluated` to false, and call
 - **THEN** the final phase is `complete`, the final `stats.pos` is
   `{hits:1,misses:1,fa:0}`, the final `stats.snd` is `{hits:1,misses:0,fa:0}`
   and `bestClearedN` is 1
-
-#### Scenario: NextTrial after evaluate shows the stimulus at a non-last index
-- **WHEN** the phase is `running`, the sequence has length 3, the trial
-  index is 0, `trialEvaluated` is true and `NextTrial` is dispatched
-- **THEN** the trial index becomes 1, the pressed channels are false, the
-  feedback is null, `trialEvaluated` is false and `stimulusVisible` is true
 
 ### Requirement: Stop sets stopped, resets trial index, hides stimulus, clears feedback and presses
 The system SHALL, on a `Stop` action in the `running` phase, set the phase
