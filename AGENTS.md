@@ -20,9 +20,12 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) before adding or moving code.
 Code, comments, tests, commit messages and OpenSpec artifacts are in English.
 
 ## Documentation
-- Exported functions and classes have a short JSDoc describing the
-  contract: rules, edge cases, side effects. No types in JSDoc, no
-  restating the name. Inline comments explain why.
+- Exported functions and classes have JSDoc: a summary of 1-3 sentences,
+  then contract notes only if not obvious from the code.
+- Document every parameter with @param, and a non-void result with
+  @returns. No types in JSDoc.
+- Do not use "Rules:" or "Edge cases:" blocks and do not retell the
+  implementation.
 
 ## Boundaries
 - Always: run lint, build, tests and format:check (when available) before finishing.
