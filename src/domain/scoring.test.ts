@@ -145,6 +145,34 @@ describe('domain scoring', () => {
       expect(r.stats.snd).toEqual({ hits: 0, misses: 0, fa: 0 })
     })
 
+    it('prior stats accumulate with audio on', () => {
+      const seq = [
+        { pos: 0, letter: 'A' },
+        { pos: 0, letter: 'B' },
+      ]
+      const prior: BlockStats = {
+        pos: { hits: 2, misses: 3, fa: 4 },
+        snd: { hits: 5, misses: 6, fa: 7 },
+      }
+      const r = evaluateTrial(seq, 1, 1, { pos: true, snd: true }, true, prior)
+      expect(r.stats.pos).toEqual({ hits: 3, misses: 3, fa: 4 })
+      expect(r.stats.snd).toEqual({ hits: 5, misses: 6, fa: 8 })
+    })
+
+    it('prior stats accumulate with audio off — snd unchanged', () => {
+      const seq = [
+        { pos: 0, letter: 'A' },
+        { pos: 0, letter: 'B' },
+      ]
+      const prior: BlockStats = {
+        pos: { hits: 2, misses: 3, fa: 4 },
+        snd: { hits: 5, misses: 6, fa: 7 },
+      }
+      const r = evaluateTrial(seq, 1, 1, { pos: true, snd: true }, false, prior)
+      expect(r.stats.pos).toEqual({ hits: 3, misses: 3, fa: 4 })
+      expect(r.stats.snd).toEqual({ hits: 5, misses: 6, fa: 7 })
+    })
+
     it('input stats stay unchanged after evaluateTrial', () => {
       const seq = [
         { pos: 0, letter: 'A' },
@@ -208,6 +236,14 @@ describe('domain scoring', () => {
     it('audio disabled, pos 85, snd 0 -> cleared', () => {
       const stats: BlockStats = {
         pos: { hits: 85, misses: 0, fa: 0 },
+        snd: { hits: 0, misses: 0, fa: 5 },
+      }
+      expect(isBlockCleared(stats, false)).toBe(true)
+    })
+
+    it('audio off, pos 4/1 (exactly 80) -> cleared', () => {
+      const stats: BlockStats = {
+        pos: { hits: 4, misses: 1, fa: 0 },
         snd: { hits: 0, misses: 0, fa: 5 },
       }
       expect(isBlockCleared(stats, false)).toBe(true)

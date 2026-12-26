@@ -65,6 +65,20 @@ the channel is a match, the outcome is 'miss'; otherwise the outcome is
   sound is a match
 - **THEN** the snd outcome is 'none' and the snd stats remain unchanged
 
+#### Scenario: prior stats accumulate correctly with audio on
+- **WHEN** prior stats are pos {hits 2, misses 3, fa 4} and snd {hits 5,
+  misses 6, fa 7}, the sequence is (0,A) (0,B), the trial index is 1, N
+  is 1, both channels are pressed, and audio is enabled
+- **THEN** the returned stats are pos {hits 3, misses 3, fa 4} and snd
+  {hits 5, misses 6, fa 8}
+
+#### Scenario: prior stats accumulate correctly with audio off
+- **WHEN** prior stats are pos {hits 2, misses 3, fa 4} and snd {hits 5,
+  misses 6, fa 7}, the sequence is (0,A) (0,B), the trial index is 1, N
+  is 1, both channels are pressed, and audio is disabled
+- **THEN** the returned stats are pos {hits 3, misses 3, fa 4} and snd
+  {hits 5, misses 6, fa 7}
+
 #### Scenario: input stats stay unchanged after evaluateTrial
 - **WHEN** evaluateTrial is called with a stats object and the returned
   stats object is a different reference
@@ -122,6 +136,11 @@ accuracy is at least 80 regardless of sound accuracy.
 #### Scenario: audio disabled — position passes while sound stats would fail -> cleared
 - **WHEN** audio is disabled, position accuracy is 85, and sound accuracy
   is 0
+- **THEN** the block is cleared
+
+#### Scenario: audio off, pos 4/1 (exactly 80) -> cleared
+- **WHEN** audio is disabled, position accuracy is 80 (4 hits / 1 miss),
+  and sound accuracy is 0
 - **THEN** the block is cleared
 
 #### Scenario: audio off, pos 31/8, snd empty -> not cleared
