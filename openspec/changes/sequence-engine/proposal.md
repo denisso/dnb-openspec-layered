@@ -69,9 +69,15 @@ None. No existing spec's requirements change.
 - `src/domain/sequence.test.ts` (new): colocated domain tests.
 - New capability spec `openspec/specs/sequence-engine/spec.md` (created on
   sync/archive); `openspec/specs/` otherwise untouched.
-- Reuses `TrialItem`, `NLevel`, `SessionLength`, `LetterSetSize` from
+- Reuses `TrialItem`, `NLevel`, `LetterSetSize` from
   `src/domain/types.ts` and `LETTERS_5`/`LETTERS_9` from
-  `src/domain/constants.ts` (the `domain-model` change). No new
-  dependencies.
+  `src/domain/constants.ts` (the `domain-model` change). `sessionLength`
+  is plain `number` (not `SessionLength`) so deterministic spec scenarios
+  (length 2 / 3) compile without casts; the app only passes
+  `SESSION_LENGTH_OPTIONS` (20/40/60). No new dependencies.
+- Two concrete spec/test scenarios pin the algorithm: `nLevel` 2,
+  sessionLength 3, letterSetSize 5 with RNG 0,0,0.5,0.5,0.99,0.99,0.1,0.1
+  consumes exactly 8 values and item 2 equals item 0 (pos 0, "A"); a
+  single trial with letterSetSize 9 and RNG 0,0.99 yields (pos 0, "T").
 - Out of scope: `src/hooks/`, `src/components/`, `src/App.tsx`, storage,
   speech.

@@ -43,6 +43,12 @@ set size: the 5-letter set for size 5, the 9-letter set for size 9.
   RNG
 - **THEN** every item `letter` is one of A, B, C, G, K, L, M, R, T
 
+#### Scenario: Nine-letter set maps the high draw to the last letter
+- **WHEN** `sessionLength` is 1, `letterSetSize` is 9 and the RNG yields
+  0 then 0.99
+- **THEN** the single item is (pos 0, "T") — `pool[floor(0.99 * 9)]` of the
+  9-letter set
+
 ### Requirement: Output is deterministic for an injected RNG
 Given identical `sessionLength`, `nLevel`, `letterSetSize` and an RNG that
 yields the same series, the generator SHALL return the identical sequence
@@ -73,6 +79,19 @@ independent random draws (`pos` 0..8, `letter` from the pool).
 For `i >= nLevel`, the generator SHALL independently force the position
 channel to equal `seq[i - nLevel].pos` with probability 0.28 and the sound
 channel to equal `seq[i - nLevel].letter` with probability 0.28.
+
+#### Scenario: Match forcing targets seq[i - nLevel] at nLevel 2
+- **WHEN** `sessionLength` is 3, `nLevel` is 2, `letterSetSize` is 5 and
+  the RNG yields 0, 0, 0.5, 0.5, 0.99, 0.99, 0.1, 0.1 in order
+- **THEN** exactly 8 RNG values are consumed and item 2 equals item 0:
+  (pos 0, "A")
+
+#### Scenario: Match forcing targets seq[i - nLevel] (not item 0) at nLevel 1
+- **WHEN** `sessionLength` is 3, `nLevel` is 1, `letterSetSize` is 5 and
+  the RNG yields 0, 0, 0.5, 0.5, 0.9, 0.9, 0.99, 0.99, 0.1, 0.1 in order
+- **THEN** exactly 10 RNG values are consumed, item 1 is (pos 4, "C"),
+  and item 2 equals item 1: (pos 4, "C") — the forced target is
+  `seq[i - nLevel]` (index 1 here), not item 0
 
 #### Scenario: Match forcing is applied when the draw is below 0.28
 - **WHEN** `nLevel` is 1 and, from index 1 onward, every match draw is

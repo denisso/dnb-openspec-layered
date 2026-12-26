@@ -19,7 +19,11 @@ the level/session/letter-set enums and `LETTERS_5`/`LETTERS_9`.
 
 - Port `generateSequence` into a pure domain module `src/domain/sequence.ts`
   with signature
-  `generateSequence(sessionLength: SessionLength, nLevel: NLevel, letterSetSize: LetterSetSize, rng: () => number): TrialItem[]`.
+  `generateSequence(sessionLength: number, nLevel: NLevel, letterSetSize: LetterSetSize, rng: () => number): TrialItem[]`.
+  `sessionLength` is plain `number` (not the `SessionLength` literal) so
+  small deterministic scenarios (length 2 consumes 6 draws; length 3) are
+  testable without casts; the app only ever passes `SESSION_LENGTH_OPTIONS`
+  (20/40/60). Behavior is unchanged for those values.
 - Inject the RNG (`Math.random`-compatible `() => number` in [0,1)) so the
   output is deterministic and testable; the module calls no clock or
   randomness itself.
