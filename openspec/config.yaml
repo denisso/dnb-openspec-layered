@@ -27,6 +27,8 @@ context: |
   - src/components/  Presentational only: data in via props, events out via callbacks.
   - src/App.tsx      Composes hooks and components. No game rules.
 
+  Full description: ARCHITECTURE.md (read it before writing design or tasks).
+
   Dependency rules:
   - domain imports only from domain
   - hooks import from domain
