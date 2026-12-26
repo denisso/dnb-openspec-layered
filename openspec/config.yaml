@@ -1,32 +1,67 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  ## Language
+  All OpenSpec artifacts (proposal, specs, design, tasks) MUST be written in English,
+  even when the request or discussion is in another language. Code identifiers,
+  code comments, test names and commit messages are also in English.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  ## Project
+  Dual N-Back working memory game: a single-page, client-only web app.
+  Behavior and visual design follow the reference https://github.com/denisso/dual-and-back-stitch
+  (design/ folder for the visual reference). The code is written from scratch:
+  do not copy the reference source files. No backend, auth or AI features.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+  ## Stack
+  React 19, TypeScript ~6.0, Vite 8, ESLint 10, npm, ESM.
+  Planned, added by the project-setup change: Tailwind CSS 4 (@tailwindcss/vite), Vitest,
+  Testing Library, jsdom, lucide-react.
+
+  ## Architecture: functional core, imperative shell
+  State transitions are handled by a pure reducer (MVU approach).
+  - src/domain/      Pure types, constants and functions: sequence, scoring,
+                     game reducer, settings parsing. No React, no browser APIs,
+                     no Math.random() or Date.now(); RNG and time are passed in.
+  - src/hooks/       Effects and time: timers, keyboard, Web Speech, localStorage.
+                     Dispatch actions to the reducer; contain no game rules.
+  - src/components/  Presentational only: data in via props, events out via callbacks.
+  - src/App.tsx      Composes hooks and components. No game rules.
+
+  Dependency rules:
+  - domain imports only from domain
+  - hooks import from domain
+  - components import only types from domain
+  - App imports from hooks, components and domain
+
+  ## Testing
+  Every domain module has a colocated *.test.ts. Domain tests run without mocks or DOM.
+  Hooks use fake timers. Components are tested through props and callbacks.
+
+  ## Commands
+  npm run dev, npm run build, npm run lint
+  npm test (available after project-setup; must run once, without watch mode)
+
+  ## Boundaries
+  Always: run lint, test and build before marking a change complete.
+  Ask first: adding a dependency that is not listed above.
+  Never: delete or weaken a failing test to make it pass; commit secrets.
+
+rules:
+  proposal:
+    - Write in English.
+    - State the goal and list what is out of scope.
+    - Keep one capability per change.
+  specs:
+    - Write in English.
+    - Describe observable behavior only; do not mention file paths, hooks or components.
+    - Every requirement has at least one scenario with concrete input and expected result.
+    - Record behavior confirmed from the reference app; mark intentional deviations.
+  design:
+    - Write in English.
+    - State which layer (domain, hooks, components) each new module belongs to.
+    - Explain any decision about timing, randomness or persistence.
+  tasks:
+    - Write in English.
+    - One task changes one module and its test.
+    - Order tasks as domain, then hooks, then components, then App wiring.
+    - The last task runs lint, test and build.
