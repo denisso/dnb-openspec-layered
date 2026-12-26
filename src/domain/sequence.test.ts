@@ -90,7 +90,10 @@ describe('domain sequence', () => {
       const rec = recordingRng(0.5)
       const seq = generateSequence(2, 2, 5, rec.rng)
       expect(rec.count()).toBe(4)
-      expect(seq).toEqual([{ pos: 4, letter: 'C' }, { pos: 4, letter: 'C' }])
+      expect(seq).toEqual([
+        { pos: 4, letter: 'C' },
+        { pos: 4, letter: 'C' },
+      ])
     })
 
     it('the 0.28 threshold constant is the match boundary', () => {
@@ -136,12 +139,18 @@ describe('domain sequence', () => {
       const seq = generateSequence(2, 1, 5, rec.rng)
       expect(rec.count()).toBe(6)
       // Constant 0.9: pos always 8, letter (pool 5) always K.
-      expect(seq).toEqual([{ pos: 8, letter: 'K' }, { pos: 8, letter: 'K' }])
+      expect(seq).toEqual([
+        { pos: 8, letter: 'K' },
+        { pos: 8, letter: 'K' },
+      ])
     })
 
     it('reproduces the spec series exactly (pins the pos->letter->match order)', () => {
       const seq = generateSequence(2, 1, 5, fixedRng([0.5, 0.3, 0.1, 0.9, 0.1, 0.9]))
-      expect(seq).toEqual([{ pos: 4, letter: 'B' }, { pos: 4, letter: 'K' }])
+      expect(seq).toEqual([
+        { pos: 4, letter: 'B' },
+        { pos: 4, letter: 'K' },
+      ])
     })
   })
 
@@ -162,7 +171,11 @@ describe('domain sequence', () => {
       const seq = generateSequence(3, 2, 5, rec.rng)
       expect(rec.count()).toBe(8)
       // all-zero draws: every item is the base {0,'A'} and forcing keeps it.
-      expect(seq).toEqual([{ pos: 0, letter: 'A' }, { pos: 0, letter: 'A' }, { pos: 0, letter: 'A' }])
+      expect(seq).toEqual([
+        { pos: 0, letter: 'A' },
+        { pos: 0, letter: 'A' },
+        { pos: 0, letter: 'A' },
+      ])
     })
 
     it('single 9-letter-set trial maps the high draw to the last letter T', () => {
@@ -172,7 +185,12 @@ describe('domain sequence', () => {
     })
 
     it('nLevel 1 sessionLength 3: forcing targets seq[i - nLevel] (index 1), not item 0', () => {
-      const seq = generateSequence(3, 1, 5, fixedRng([0, 0, 0.5, 0.5, 0.9, 0.9, 0.99, 0.99, 0.1, 0.1]))
+      const seq = generateSequence(
+        3,
+        1,
+        5,
+        fixedRng([0, 0, 0.5, 0.5, 0.9, 0.9, 0.99, 0.99, 0.1, 0.1]),
+      )
       // item0 (0,0)->{0,'A'}; item1 base (0.5,0.5)->{4,'C'}, match draws 0.9
       // keep it; item2 base (0.99,0.99)->{8,'K'}, match draws 0.1,0.1 (<0.28)
       // force pos=seq[1].pos=4 and letter=seq[1].letter='C'.
@@ -187,7 +205,11 @@ describe('domain sequence', () => {
       const rec = recordingRng(0.0)
       const seq = generateSequence(3, 1, 5, rec.rng)
       expect(rec.count()).toBe(10)
-      expect(seq).toEqual([{ pos: 0, letter: 'A' }, { pos: 0, letter: 'A' }, { pos: 0, letter: 'A' }])
+      expect(seq).toEqual([
+        { pos: 0, letter: 'A' },
+        { pos: 0, letter: 'A' },
+        { pos: 0, letter: 'A' },
+      ])
     })
   })
 

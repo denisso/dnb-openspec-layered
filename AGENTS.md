@@ -8,6 +8,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) before adding or moving code.
 - `npm run lint`: ESLint, including layer boundaries
 - `npm run build`: type check and production build
 - `npm test`: single test run (available after the `project-setup` change)
+- `npm run format:check`: check formatting with prettier
 
 ## Layers
 - `src/domain/`: pure logic; imports only from domain; no React, browser APIs, randomness or clock
@@ -19,9 +20,10 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) before adding or moving code.
 Code, comments, tests, commit messages and OpenSpec artifacts are in English.
 
 ## Boundaries
-- Always: run lint, build and tests (when available) before finishing.
+- Always: run lint, build, tests and format:check (when available) before finishing.
 - Ask first: adding a dependency not listed in `openspec/config.yaml`.
 - Never: disable lint rules or weaken tests to make checks pass; commit secrets; copy source code from the reference app.
+- Comments explain why, not what.
 
 ## OpenSpec workflow
 Code changes go through OpenSpec, except trivial fixes the user asks to make directly.

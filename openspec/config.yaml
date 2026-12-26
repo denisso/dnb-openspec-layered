@@ -13,7 +13,7 @@ context: |
   do not copy the reference source files. No backend, auth or AI features.
 
   ## Stack
-  React 19, TypeScript ~6.0, Vite 8, ESLint 10, npm, ESM.
+  React 19, TypeScript ~6.0, Vite 8, ESLint 10, Prettier 3, npm, ESM.
   Planned, added by the project-setup change: Tailwind CSS 4 (@tailwindcss/vite), Vitest,
   Testing Library, jsdom, lucide-react.
 
@@ -40,11 +40,11 @@ context: |
   Hooks use fake timers. Components are tested through props and callbacks.
 
   ## Commands
-  npm run dev, npm run build, npm run lint
+  npm run dev, npm run build, npm run lint, npm run format:check
   npm test (available after project-setup; must run once, without watch mode)
 
   ## Boundaries
-  Always: run lint, test and build before marking a change complete.
+  Always: run lint, test, build and format:check before marking a change complete.
   Ask first: adding a dependency that is not listed above.
   Never: delete or weaken a failing test to make it pass; commit secrets.
 

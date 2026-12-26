@@ -4,10 +4,12 @@ import type { LetterSetSize, NLevel, TrialItem } from './types'
 export const TRIAL_MATCH_PROBABILITY = 0.28
 
 export function generateSequence(
+  // sessionLength is number so tests can use short blocks.
   sessionLength: number,
   nLevel: NLevel,
   letterSetSize: LetterSetSize,
-  rng: () => number
+  // RNG draw order is part of the contract.
+  rng: () => number,
 ): TrialItem[] {
   const pool = letterSetSize === 9 ? LETTERS_9 : LETTERS_5
   const seq: TrialItem[] = []
