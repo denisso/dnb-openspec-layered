@@ -6,6 +6,11 @@ context: |
   even when the request or discussion is in another language. Code identifiers,
   code comments, test names and commit messages are also in English.
 
+  ## Documentation
+  Exported functions and classes have a short JSDoc describing the contract:
+  rules, edge cases, side effects. No types in JSDoc, no restating the name.
+  Inline comments explain why.
+
   ## Project
   Dual N-Back working memory game: a single-page, client-only web app.
   Behavior and visual design follow the reference https://github.com/denisso/dual-and-back-stitch

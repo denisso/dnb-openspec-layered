@@ -19,6 +19,11 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) before adding or moving code.
 ## Language
 Code, comments, tests, commit messages and OpenSpec artifacts are in English.
 
+## Documentation
+- Exported functions and classes have a short JSDoc describing the
+  contract: rules, edge cases, side effects. No types in JSDoc, no
+  restating the name. Inline comments explain why.
+
 ## Boundaries
 - Always: run lint, build, tests and format:check (when available) before finishing.
 - Ask first: adding a dependency not listed in `openspec/config.yaml`.
