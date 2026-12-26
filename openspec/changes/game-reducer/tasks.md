@@ -32,16 +32,19 @@
       increments `trialIndex` past the end; last `NextTrial` skips
       `updateBestClearedN`; completion with a cleared block does not
       raise `bestClearedN`; completion with a failed block raises
-      `bestClearedN`; audio-off block cleared by snd stats; `Stop` does
-      not reset `trialIndex`; `Stop` does not hide the stimulus;
-      `Stop` does not clear feedback; `Stop` does not reset presses;
-      `Stop` changes `bestClearedN`; `Stop` outside running accepted;
-      `SetNLevel` accepted during running; `SetNLevel` does not return
-      to `idle`; `SetNLevel` does not reset `trialIndex`; `HideStimulus`
-      accepted outside running; `ClearFeedback` accepted when feedback
-      is null; an ignored action returns a new state object; feedback
-      maps `fa` to `"hit"`; feedback maps `none` to `"miss"`; sound
-      outcome feeds the cell feedback
+      `bestClearedN`; audio-off block cleared by snd stats; `NextTrial`
+      to a non-last index hides the stimulus; `Evaluate` uses `nLevel`
+      1 instead of the state N level; `Evaluate` passes `audioEnabled:
+      true` regardless of state; `Stop` does not reset `trialIndex`;
+      `Stop` does not hide the stimulus; `Stop` does not clear
+      feedback; `Stop` does not reset presses; `Stop` changes
+      `bestClearedN`; `Stop` outside running accepted; `SetNLevel`
+      accepted during running; `SetNLevel` does not return to `idle`;
+      `SetNLevel` does not reset `trialIndex`; `HideStimulus` accepted
+      outside running; `ClearFeedback` accepted when feedback is null;
+      an ignored action returns a new state object; feedback maps `fa`
+      to `"hit"`; feedback maps `none` to `"miss"`; sound outcome
+      feeds the cell feedback
 
 ## 3. Verification
 
