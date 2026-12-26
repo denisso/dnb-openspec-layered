@@ -14,9 +14,8 @@ The system SHALL, on a `Start` action, set the phase to `running`, the
 trial index to 0, the stats to empty, the pressed channels to false, the
 feedback to null, the evaluated flag to false and the stimulus to visible.
 The sequence and audio flag come from the action data; the N level comes
-from the current state. `Start` is accepted when the current phase is
-`idle`, `stopped` or `complete`; in any other phase the state is returned
-unchanged.
+from the current state. `Start` is accepted from `idle`, `stopped` or
+`complete`; otherwise the state is returned unchanged. Intentional deviation: `audioEnabled` is fixed at `Start` for the whole block.
 
 #### Scenario: Start from idle with a concrete sequence
 - **WHEN** the state is idle with N level 2 and the action `Start` carries
@@ -48,6 +47,7 @@ corresponding pressed flag only when the phase is `running` and the trial
 has not been evaluated yet. A second press on the same channel in the same
 trial leaves the state unchanged. `PressSnd` additionally requires
 `audioEnabled` to be true. An ignored press returns the same state object.
+Intentional deviation: presses after Evaluate are ignored.
 
 #### Scenario: PressPos accepted while running before evaluation
 - **WHEN** the phase is `running`, `trialEvaluated` is false and
@@ -81,12 +81,11 @@ trial leaves the state unchanged. `PressSnd` additionally requires
 
 ### Requirement: Evaluate updates stats and derives cell feedback from position
 The system SHALL, on an `Evaluate` action in the `running` phase when
-`trialEvaluated` is false, call `evaluateTrial` with the current sequence,
-trial index, N level, pressed channels and audio flag, store the returned
-stats and set the cell feedback from the position outcome: `hit` maps to
+`trialEvaluated` is false, call `evaluateTrial`, store the returned stats
+and set the cell feedback from the position outcome: `hit` maps to
 `"hit"`, `fa` or `miss` maps to `"miss"`, and `none` maps to null. The
 `trialEvaluated` flag becomes true. An ignored `Evaluate` returns the same
-state object.
+state object. Intentional deviation: a trial cannot be evaluated twice.
 
 #### Scenario: hit produces "hit" feedback
 - **WHEN** the sequence is `(0,A) (0,A)`, the trial index is 1, N level is
@@ -112,6 +111,26 @@ state object.
 - **THEN** the feedback is null, `stats.pos` is unchanged and
   `trialEvaluated` is true
 
+#### Scenario: nLevel 2, pos match at index 2 produces hit
+- **WHEN** the sequence is `(0,A) (1,B) (0,C)`, the trial index is 2, N
+  level is 2, `pressed.pos` is true and `Evaluate` is dispatched
+- **THEN** the feedback is `"hit"`, `stats.pos.hits` is 1 and
+  `trialEvaluated` is true
+
+#### Scenario: nLevel 1, snd match at index 1 increments snd hits and leaves feedback null
+- **WHEN** the sequence is `(0,A) (1,A)`, the trial index is 1, N level is
+  1, `pressed.snd` is true, `audioEnabled` is true and `Evaluate` is
+  dispatched
+- **THEN** `stats.snd.hits` is 1, the feedback is null and
+  `trialEvaluated` is true
+
+#### Scenario: audio off, Evaluate leaves snd stats empty
+- **WHEN** the sequence is `(0,A) (0,A)`, the trial index is 1, N level is
+  1, `pressed.snd` is true, `audioEnabled` is false and `Evaluate` is
+  dispatched
+- **THEN** `stats.snd` is `{hits:0,misses:0,fa:0}`, the feedback is null
+  and `trialEvaluated` is true
+
 #### Scenario: Evaluate after the trial was already evaluated is ignored
 - **WHEN** `trialEvaluated` is true and `Evaluate` is dispatched
 - **THEN** the returned state is the same object
@@ -122,15 +141,17 @@ state object.
 
 ### Requirement: NextTrial advances only after evaluation
 The system SHALL, on a `NextTrial` action in the `running` phase when
-`trialEvaluated` is true, advance the trial index, reset the pressed
-channels, the feedback and the evaluated flag, and hide the stimulus.
+`trialEvaluated` is true and the current trial index is not the last
+index of the sequence, advance the trial index, reset the pressed
+channels, the feedback and the evaluated flag, and show the stimulus.
 A `NextTrial` that does not apply returns the same state object.
+Intentional deviation: NextTrial is ignored until the trial is evaluated.
 
-#### Scenario: NextTrial after evaluate moves to the next index
+#### Scenario: NextTrial after evaluate moves to the next index and shows the stimulus
 - **WHEN** the phase is `running`, the sequence has length 3, the trial
   index is 0, `trialEvaluated` is true and `NextTrial` is dispatched
 - **THEN** the trial index becomes 1, the pressed channels are false, the
-  feedback is null, `trialEvaluated` is false and the stimulus is hidden
+  feedback is null, `trialEvaluated` is false and the stimulus is visible
 
 #### Scenario: NextTrial before evaluate is ignored
 - **WHEN** the phase is `running`, `trialEvaluated` is false and
@@ -177,9 +198,25 @@ channels to false and `trialEvaluated` to false, and call
 - **WHEN** the phase is `running`, `audioEnabled` is false, the sequence
   has length 1, the trial index is 0, `trialEvaluated` is true,
   `stats.pos.hits` is 4, `stats.pos.misses` is 1, `stats.snd` is
-  `{hits:0,misses:0,fa:0}`, `nLevel` is 2 and `bestClearedN` is 1
+  `{hits:0,misses:0,fa:5}`, `nLevel` is 2 and `bestClearedN` is 1
 - **THEN** after `NextTrial` the phase is `complete`, `bestClearedN` is 2
-  and `stats.snd` is still `{hits:0,misses:0,fa:0}`
+  and `stats.snd` is still `{hits:0,misses:0,fa:5}`
+
+#### Scenario: full action series from initialGameState
+- **WHEN** starting from `initialGameState`, the following actions are
+  dispatched in order: `SetNLevel 1`; `Start` with sequence
+  `(0,A) (0,B) (0,B)` and `audioEnabled: true`; `Evaluate`; `NextTrial`;
+  `PressPos`; `Evaluate`; `NextTrial`; `PressSnd`; `Evaluate`;
+  `NextTrial`
+- **THEN** the final phase is `complete`, the final `stats.pos` is
+  `{hits:1,misses:1,fa:0}`, the final `stats.snd` is `{hits:1,misses:0,fa:0}`
+  and `bestClearedN` is 1
+
+#### Scenario: NextTrial after evaluate shows the stimulus at a non-last index
+- **WHEN** the phase is `running`, the sequence has length 3, the trial
+  index is 0, `trialEvaluated` is true and `NextTrial` is dispatched
+- **THEN** the trial index becomes 1, the pressed channels are false, the
+  feedback is null, `trialEvaluated` is false and `stimulusVisible` is true
 
 ### Requirement: Stop sets stopped, resets trial index, hides stimulus, clears feedback and presses
 The system SHALL, on a `Stop` action in the `running` phase, set the phase

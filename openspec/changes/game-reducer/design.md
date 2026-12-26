@@ -63,7 +63,9 @@ returns to idle.
   The reducer only guards against double evaluation.
 - **`NextTrial` requires `trialEvaluated`.** Deviation: the reference
   app's timer sequence enforces this ordering; the reducer makes it
-  explicit. NextTrial is ignored until the trial is evaluated.
+  explicit. NextTrial is ignored until the trial is evaluated. A
+  NextTrial to a non-last index shows the stimulus; only completion and
+  Stop hide it.
 - **`Stop` clears transient state.** Sets phase to `stopped`, trial index
   to 0, stimulus hidden, feedback null, presses false, `trialEvaluated`
   false. Preserves sequence, N level, stats and `bestClearedN`.
