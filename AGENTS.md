@@ -6,7 +6,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) before adding or moving code.
 ## Commands
 - `npm run dev`: dev server
 - `npm run lint`: ESLint, including layer boundaries
-- `npm run build`: type check and production build
+- `npm run build`: type check and production build (the root tsconfig has no files, so `tsc --noEmit` checks nothing here; type-check with `npm run build`)
 - `npm test`: single test run (available after the `project-setup` change)
 - `npm run format:check`: check formatting with prettier
 
