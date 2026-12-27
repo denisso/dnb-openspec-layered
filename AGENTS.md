@@ -55,3 +55,21 @@ Code changes go through OpenSpec, except trivial fixes the user asks to make dir
 - After `propose`, stop and wait for approval before `apply`.
 - Do not archive until the user confirms.
 - If a command fails, report the error instead of working around it.
+
+## Commits
+
+Use Conventional Commits 1.0.0: `<type>(<scope>): <description>`
+
+- type: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert.
+- scope: optional; the OpenSpec change name (e.g. `keyboard`) when the commit
+  belongs to a change.
+- description: English, imperative mood, lowercase first letter, no period,
+  header up to 72 characters.
+- body: optional, after a blank line; explain why, not what.
+- breaking change: `!` after the type/scope and a `BREAKING CHANGE:` footer.
+- One logical change per commit.
+
+Examples:
+- `feat(keyboard): add useKeyboard hook`
+- `test(keyboard): cover all modifier and key pairs`
+- `docs: move keyboard change to archive`
