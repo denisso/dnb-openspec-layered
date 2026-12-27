@@ -23,10 +23,10 @@ const readStoredSettings = (): GameSettings => {
  *
  * @returns the current settings and a setter that persists every change.
  */
-export const useSettings = (): {
+export function useSettings(): {
   settings: GameSettings
   setSettings: Dispatch<SetStateAction<GameSettings>>
-} => {
+} {
   const [settings, setSettings] = useState<GameSettings>(readStoredSettings)
   useEffect(() => {
     try {

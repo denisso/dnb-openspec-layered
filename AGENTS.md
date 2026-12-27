@@ -27,6 +27,13 @@ Code, comments, tests, commit messages and OpenSpec artifacts are in English.
 - Do not use "Rules:" or "Edge cases:" blocks and do not retell the
   implementation.
 
+## Code style
+
+- Exported functions and classes are declared with `export function` /
+  `export class`, not `export const`. Non-exported helpers may be plain
+  `const`.
+- Comments explain why, not what.
+
 ## Boundaries
 - Always: run lint, build, tests and format:check (when available) before finishing.
 - Ask first: adding a dependency not listed in `openspec/config.yaml`.

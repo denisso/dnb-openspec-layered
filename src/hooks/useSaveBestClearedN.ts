@@ -12,7 +12,7 @@ const BEST_N_KEY = 'dualNBackBestN'
  *
  * @returns the parsed best cleared N, or 1 when unavailable or invalid.
  */
-export const readStoredBestClearedN = (): NLevel => {
+export function readStoredBestClearedN(): NLevel {
   try {
     return parseBestClearedN(window.localStorage.getItem(BEST_N_KEY))
   } catch {
@@ -29,7 +29,7 @@ export const readStoredBestClearedN = (): NLevel => {
  *
  * @param value the best cleared N to persist.
  */
-export const useSaveBestClearedN = (value: NLevel): void => {
+export function useSaveBestClearedN(value: NLevel): void {
   useEffect(() => {
     try {
       window.localStorage.setItem(BEST_N_KEY, String(value))

@@ -61,6 +61,12 @@ describe('useSaveBestClearedN', () => {
     expect(window.localStorage.getItem(KEY)).toBe('2')
   })
 
+  it('overwrites a stored "4" with "1"', () => {
+    window.localStorage.setItem(KEY, '4')
+    renderHook(() => useSaveBestClearedN(1))
+    expect(window.localStorage.getItem(KEY)).toBe('1')
+  })
+
   it('writes a value change from 2 to 4 as "4"', () => {
     const { rerender } = renderHook(({ value }) => useSaveBestClearedN(value), {
       initialProps: { value: 2 as NLevel },
@@ -80,8 +86,8 @@ describe('useSaveBestClearedN', () => {
     expect(() => act(() => rerender({ value: 4 as NLevel }))).not.toThrow()
   })
 
-  it('StrictMode open/save of "4" keeps "4"', () => {
-    window.localStorage.setItem(KEY, '4')
+  it('StrictMode open/save of "4" overwrites a stored "2"', () => {
+    window.localStorage.setItem(KEY, '2')
     renderHook(() => useSaveBestClearedN(4), { wrapper: strictWrapper })
     expect(window.localStorage.getItem(KEY)).toBe('4')
     expect(readStoredBestClearedN()).toBe(4)
