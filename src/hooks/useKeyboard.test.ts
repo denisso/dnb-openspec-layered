@@ -119,9 +119,41 @@ describe('useKeyboard', () => {
     expect(onEscape).not.toHaveBeenCalled()
   })
 
+  it('Ctrl with KeyL suppresses all callbacks', () => {
+    renderKeyboard()
+    keyDown('д', 'KeyL', { ctrlKey: true })
+    expect(onPosition).not.toHaveBeenCalled()
+    expect(onSound).not.toHaveBeenCalled()
+    expect(onEscape).not.toHaveBeenCalled()
+  })
+
+  it('Ctrl with Escape suppresses all callbacks', () => {
+    renderKeyboard()
+    keyDown('Escape', 'CapsLock', { ctrlKey: true })
+    expect(onPosition).not.toHaveBeenCalled()
+    expect(onSound).not.toHaveBeenCalled()
+    expect(onEscape).not.toHaveBeenCalled()
+  })
+
   it('Meta held suppresses all callbacks', () => {
     renderKeyboard()
     keyDown('д', 'KeyL', { metaKey: true })
+    expect(onPosition).not.toHaveBeenCalled()
+    expect(onSound).not.toHaveBeenCalled()
+    expect(onEscape).not.toHaveBeenCalled()
+  })
+
+  it('Meta with KeyA suppresses all callbacks', () => {
+    renderKeyboard()
+    keyDown('ф', 'KeyA', { metaKey: true })
+    expect(onPosition).not.toHaveBeenCalled()
+    expect(onSound).not.toHaveBeenCalled()
+    expect(onEscape).not.toHaveBeenCalled()
+  })
+
+  it('Meta with Escape suppresses all callbacks', () => {
+    renderKeyboard()
+    keyDown('Escape', 'CapsLock', { metaKey: true })
     expect(onPosition).not.toHaveBeenCalled()
     expect(onSound).not.toHaveBeenCalled()
     expect(onEscape).not.toHaveBeenCalled()
@@ -135,6 +167,22 @@ describe('useKeyboard', () => {
     expect(onEscape).not.toHaveBeenCalled()
   })
 
+  it('Alt with KeyA suppresses all callbacks', () => {
+    renderKeyboard()
+    keyDown('ф', 'KeyA', { altKey: true })
+    expect(onPosition).not.toHaveBeenCalled()
+    expect(onSound).not.toHaveBeenCalled()
+    expect(onEscape).not.toHaveBeenCalled()
+  })
+
+  it('Alt with KeyL suppresses all callbacks', () => {
+    renderKeyboard()
+    keyDown('д', 'KeyL', { altKey: true })
+    expect(onPosition).not.toHaveBeenCalled()
+    expect(onSound).not.toHaveBeenCalled()
+    expect(onEscape).not.toHaveBeenCalled()
+  })
+
   it('Shift+KeyA with a non-Latin key still reaches the position callback', () => {
     renderKeyboard()
     keyDown('Ф', 'KeyA', { shiftKey: true })
@@ -143,12 +191,29 @@ describe('useKeyboard', () => {
     expect(onEscape).not.toHaveBeenCalled()
   })
 
+  it('Shift+KeyL with a non-Latin key still reaches the sound callback', () => {
+    renderKeyboard()
+    keyDown('Д', 'KeyL', { shiftKey: true })
+    expect(onSound).toHaveBeenCalledTimes(1)
+    expect(onPosition).not.toHaveBeenCalled()
+    expect(onEscape).not.toHaveBeenCalled()
+  })
+
+  it('Shift+Escape still reaches the escape callback', () => {
+    renderKeyboard()
+    keyDown('Escape', 'CapsLock', { shiftKey: true })
+    expect(onEscape).toHaveBeenCalledTimes(1)
+    expect(onPosition).not.toHaveBeenCalled()
+    expect(onSound).not.toHaveBeenCalled()
+  })
+
   it('a repeated KeyA invokes no callback', () => {
     renderKeyboard()
-    keyDown('ф', 'KeyA', { repeat: true })
+    const event = keyDown('ф', 'KeyA', { repeat: true, cancelable: true })
     expect(onPosition).not.toHaveBeenCalled()
     expect(onSound).not.toHaveBeenCalled()
     expect(onEscape).not.toHaveBeenCalled()
+    expect(event.defaultPrevented).toBe(false)
   })
 
   it('a repeated KeyL invokes no callback', () => {
@@ -169,10 +234,11 @@ describe('useKeyboard', () => {
 
   it('code KeyB with a non-Latin key invokes no callback', () => {
     renderKeyboard()
-    keyDown('и', 'KeyB')
+    const event = keyDown('и', 'KeyB', { cancelable: true })
     expect(onPosition).not.toHaveBeenCalled()
     expect(onSound).not.toHaveBeenCalled()
     expect(onEscape).not.toHaveBeenCalled()
+    expect(event.defaultPrevented).toBe(false)
   })
 
   it('replaced callbacks are used and the old ones are not', () => {
@@ -193,6 +259,42 @@ describe('useKeyboard', () => {
     expect(previousPosition).not.toHaveBeenCalled()
     expect(previousSound).not.toHaveBeenCalled()
     expect(previousEscape).not.toHaveBeenCalled()
+  })
+
+  it('only the replaced position callback is used', () => {
+    const previousPosition = onPosition
+    const newOnPosition = vi.fn<() => void>()
+    const { rerender } = renderKeyboard()
+    rerender({ onPosition: newOnPosition, onSound, onEscape })
+    keyDown('ф', 'KeyA')
+    expect(newOnPosition).toHaveBeenCalledTimes(1)
+    expect(previousPosition).not.toHaveBeenCalled()
+    expect(onSound).not.toHaveBeenCalled()
+    expect(onEscape).not.toHaveBeenCalled()
+  })
+
+  it('only the replaced sound callback is used', () => {
+    const previousSound = onSound
+    const newOnSound = vi.fn<() => void>()
+    const { rerender } = renderKeyboard()
+    rerender({ onPosition, onSound: newOnSound, onEscape })
+    keyDown('д', 'KeyL')
+    expect(newOnSound).toHaveBeenCalledTimes(1)
+    expect(previousSound).not.toHaveBeenCalled()
+    expect(onPosition).not.toHaveBeenCalled()
+    expect(onEscape).not.toHaveBeenCalled()
+  })
+
+  it('only the replaced escape callback is used', () => {
+    const previousEscape = onEscape
+    const newOnEscape = vi.fn<() => void>()
+    const { rerender } = renderKeyboard()
+    rerender({ onPosition, onSound, onEscape: newOnEscape })
+    keyDown('Escape', 'CapsLock')
+    expect(newOnEscape).toHaveBeenCalledTimes(1)
+    expect(previousEscape).not.toHaveBeenCalled()
+    expect(onPosition).not.toHaveBeenCalled()
+    expect(onSound).not.toHaveBeenCalled()
   })
 
   it('a key press after unmount invokes no callback', () => {
