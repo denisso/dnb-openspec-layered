@@ -52,17 +52,14 @@ const pickVoice = (
 }
 
 /**
- * Speak the stimulus letter through the Web Speech API.
+ * Speak letters through the Web Speech API.
  *
- * The `speak` action cancels any current speech first and speaks the letter
- * at rate 1.05 with pitch 0.78 (male) or 1.18 (female) on a voice chosen by
- * pickVoice. Both actions keep their identity across re-renders and `speak`
- * uses the latest voice type. Speech is cancelled on unmount. When synthesis
- * or the utterance constructor is missing, or any call throws, nothing
- * happens and nothing throws.
+ * Both actions keep their identity across re-renders; `speak` uses the
+ * latest voice type. Speech is cancelled on unmount. Unavailable or
+ * failing synthesis is ignored.
  *
- * @param voiceType the voice type used to pick a voice, pitch and rate.
- * @returns a stable `speak` and `cancel` pair.
+ * @param voiceType selects the voice and pitch.
+ * @returns the `speak` and `cancel` actions.
  */
 export function useSpeech(voiceType: VoiceType): {
   speak: (letter: string) => void
