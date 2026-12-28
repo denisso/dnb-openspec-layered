@@ -37,7 +37,7 @@ Code, comments, tests, commit messages and OpenSpec artifacts are in English.
 ## Boundaries
 - Always: run lint, build, tests and format:check (when available) before finishing.
 - Ask first: adding a dependency not listed in `openspec/config.yaml`.
-- Never: disable lint rules or weaken tests to make checks pass; commit secrets; copy source code from the reference app.
+- Never: disable lint rules or weaken tests to make checks pass; commit secrets; copy logic, structure or tests from the reference app. Class names and theme token values from the reference may be reused to match its look.
 - Comments explain why, not what.
 
 ## OpenSpec workflow

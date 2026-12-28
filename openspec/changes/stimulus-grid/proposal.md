@@ -10,8 +10,9 @@ reference app renders the grid inline in App with hardcoded classes and
 theme tokens. This change adds the grid as a small presentational
 component with behavior spec'd from the reference visual design (the four
 hint texts verbatim, the theme token values from the reference
-stylesheet). The code is written from scratch; no reference source files
-are copied. New files only.
+stylesheet). The code is written from scratch: class names and theme
+token values from the reference may be reused to match its look; logic,
+structure and tests are written from scratch. New files only.
 
 ## What Changes
 
@@ -58,8 +59,9 @@ are copied. New files only.
 - Game rules, the reducer, hooks, sequence/scoring — untouched.
 - Animations or transitions beyond the reduced-motion rule.
 - The rest of the UI (header, action bar, panels, settings).
-- Copying reference source files; only the four hint texts and the token
-  values are taken verbatim, the code is written new.
+- Copying the reference's logic, structure or tests; class names and theme
+  token values may be reused to match its look, and the four hint texts
+  and token values are taken verbatim, the code is written new.
 
 ## Impact
 

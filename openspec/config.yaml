@@ -16,8 +16,10 @@ context: |
   ## Project
   Dual N-Back working memory game: a single-page, client-only web app.
   Behavior and visual design follow the reference https://github.com/denisso/dual-and-back-stitch
-  (design/ folder for the visual reference). The code is written from scratch:
-  do not copy the reference source files. No backend, auth or AI features.
+  (design/ folder for the visual reference). The code is written from
+  scratch: class names and theme token values from the reference may be
+  reused to match its look; logic, structure and tests are written from
+  scratch. No backend, auth or AI features.
 
   ## Stack
   React 19, TypeScript ~6.0, Vite 8, ESLint 10, Prettier 3, npm, ESM.

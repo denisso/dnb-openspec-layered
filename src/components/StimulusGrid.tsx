@@ -35,14 +35,10 @@ const HINT_TEXTS: Record<GamePhase, (n: NLevel) => string> = {
 /**
  * Presentational 3 by 3 stimulus grid.
  *
- * The grid container is a labelled role="grid"; its nine role="gridcell"
- * children appear in index order 0..8. Each cell exposes data-state
- * ("idle", "lit", "hit", "miss") and aria-selected (true on the lit cell
- * only). The feedback cell shows its kind and is never selected, even
- * when it is also the active cell; a different active cell stays lit.
- * When visualHints is true, only the lit cell carries a data-hint marker.
- * The hint line under the grid shows one of four verbatim texts per phase
- * and n-level.
+ * Feedback (either kind) wins over the lit state on the same cell and is
+ * never selected or hint-marked; the hint marker is present only on the
+ * lit cell and only when hints are on. The hint line under the grid shows
+ * one of four verbatim texts per phase and n-level.
  *
  * @param props the grid props: active cell, feedback, hints flag, phase
  *   and n-level.
@@ -57,7 +53,7 @@ export function StimulusGrid({
   const hintText = (HINT_TEXTS[phase] ?? HINT_TEXTS.idle)(nLevel)
 
   return (
-    <main className="flex-1 flex flex-col items-center justify-center py-6 gap-4">
+    <div className="flex-1 flex flex-col items-center justify-center py-6 gap-4">
       <div
         role="grid"
         aria-label="3 by 3 stimulus grid"
@@ -103,6 +99,6 @@ export function StimulusGrid({
       <p className="font-body text-[13px] leading-[18px] text-on-surface-variant text-center min-h-[20px]">
         {hintText}
       </p>
-    </main>
+    </div>
   )
 }

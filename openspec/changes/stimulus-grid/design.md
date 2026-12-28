@@ -11,9 +11,10 @@ under the grid in the body font at 13px/18px whose four texts depend on
 phase and n-level. The reference theme lives in `src/index.css` (`@theme`
 tokens plus a `@layer base` reduced-motion rule). This change adds the grid
 to this project as a standalone presentational component, written from
-scratch; no reference source files are copied. The four hint texts are
-taken verbatim from the reference, as the change requires. See
-`proposal.md` — Why.
+scratch. Class names and theme token values from the reference may be
+reused to match its look; logic, structure and tests are written from
+scratch. The four hint texts are taken verbatim from the reference, as the
+change requires. See `proposal.md` — Why.
 
 ## Goals / Non-Goals
 
@@ -47,8 +48,9 @@ routing), the rest of the UI, animations beyond the reduced-motion rule.
   when `visualHints` is on, the lit cell additionally gets the extra ring
   (and only that cell — the `data-hint` marker rides on the same computed
   state so the ring and the marker cannot disagree); the hint line uses the
-  body font token at the reference 13px/18px typography. No reference
-  stylesheet is copied; the rules are written fresh.
+  body font token at the reference 13px/18px typography. The rules are
+  written fresh; class names and theme token values from the reference may
+  be reused to match its look.
 - **One computed state per cell**: each cell's presentation
   (`data-state`, `aria-selected`, styling, hint marker) is derived from a
   single per-cell state value ("idle" | "lit" | "hit" | "miss") computed
