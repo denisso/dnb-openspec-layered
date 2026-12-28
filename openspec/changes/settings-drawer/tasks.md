@@ -151,6 +151,35 @@ surviving mutant means the test is fixed, not the mutation.
 - [ ] 2.29 Close icon not hidden (the `X` icon inside the close button
   is not `aria-hidden="true"`). Verify: `npm test` fails; record the
   failing test names.
+- [ ] 2.30 Backdrop rendered while closed (the backdrop `div` is
+  rendered even when the drawer is closed). Verify: `npm test` fails;
+  record the failing test names.
+- [ ] 2.31 Audio description id moved to the label (the `aria-describedby`
+  on the "Audio cues" switch points at the label span instead of the
+  description span). Verify: `npm test` fails; record the failing test
+  names.
+- [ ] 2.32 Hints description id moved to the label (the `aria-describedby`
+  on the "Visual hints" switch points at the label span instead of the
+  description span). Verify: `npm test` fails; record the failing test
+  names.
+- [ ] 2.33 Selected "5" reports 9 (the "5 consonants" button reports 9
+  when the letter set is 5). Verify: `npm test` fails; record the
+  failing test names.
+- [ ] 2.34 Selected "Female" reports "male" (the "Female" button reports
+  "male" when voice is female). Verify: `npm test` fails; record the
+  failing test names.
+- [ ] 2.35 Selected "20" reports 40 (the "20" button reports 40 when
+  session length is 20). Verify: `npm test` fails; record the failing
+  test names.
+- [ ] 2.36 Heading rendered as h3 (the "Settings" heading is an `h3`
+  instead of `h2`). Verify: `npm test` fails; record the failing test
+  names.
+- [ ] 2.37 Groups rendered before the switches (the three groups are
+  rendered before the two switches). Verify: `npm test` fails; record
+  the failing test names.
+- [ ] 2.38 Close report called during render (the close report is invoked
+  when the drawer renders, not only on a backdrop or close button
+  click). Verify: `npm test` fails; record the failing test names.
 
 ## 3. Verification
 
