@@ -124,6 +124,10 @@ is fixed, not the mutation.
 - [x] 3.22 An extra non-decorative icon (an additional svg without
   aria-hidden is rendered). Verify: `npm test` fails; record the failing
   test names.
+- [x] 3.23 Disabled level and speed state frozen at the first render (the
+  level and speed buttons are disabled from a captured `running` value
+  instead of the current `running` prop). Verify: `npm test` fails;
+  record the failing test names.
 
 ## 4. Verification
 

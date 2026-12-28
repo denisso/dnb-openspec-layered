@@ -75,8 +75,9 @@ space.
   attribute: the level/speed buttons are disabled from the `running`
   prop and disabled buttons do not fire click, so their handlers have no
   `running` guard.
-- The component is fully controlled: pressed state and counter are
-  recomputed from props on every render, so new props move the selection
+- The component is fully controlled: pressed state, disabled state and
+  counter are recomputed from props on every render, so new props move the
+  selection, toggle the level/speed buttons' disabled state with running
   and re-render the counter.
 - The counter formats both numbers as given; it never clamps or defaults
   them.

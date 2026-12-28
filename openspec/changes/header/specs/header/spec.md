@@ -297,9 +297,10 @@ change the trial number or the session length.
 
 ### Requirement: the selection and the counter follow the given values
 
-The feature SHALL derive the pressed level, the pressed speed and the
-counter text from the current props on every render, so passing new values
-moves the pressed state and updates the counter.
+The feature SHALL derive the pressed level, the pressed speed, the level
+and speed buttons' disabled state and the counter text from the current
+props on every render, so passing new values moves the pressed state,
+toggles the buttons' disabled state with running and updates the counter.
 
 #### Scenario: new values move the pressed state and the counter
 
@@ -309,3 +310,7 @@ moves the pressed state and updates the counter.
 - **THEN** only the level button 4-back and the speed button 2.0 s are
   pressed, all seven level and speed buttons are enabled, and the trial
   counter reads exactly "Trial 5 / 20" as its whole text
+- **WHEN** running is turned on, and then turned off again
+- **THEN** all seven level and speed buttons are disabled while running is
+  on and enabled again once running is off, while the pressed buttons stay
+  4-back and 2.0 s
