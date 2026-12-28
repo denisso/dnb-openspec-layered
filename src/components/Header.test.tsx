@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { Header } from './Header'
 import type { IntervalMs, NLevel, SessionLength } from '../domain/types'
 
@@ -19,20 +19,22 @@ function renderHeader(props: Props = {}) {
   const onSelectLevel = vi.fn()
   const onSelectSpeed = vi.fn()
   const onOpenSettings = vi.fn()
-  const result = render(
+  const element = (next: Props) => (
     <Header
-      nLevel={props.nLevel ?? 3}
-      intervalMs={props.intervalMs ?? 1500}
-      sessionLength={props.sessionLength ?? 40}
-      trialNumber={props.trialNumber ?? 0}
-      running={props.running ?? false}
+      nLevel={next.nLevel ?? 3}
+      intervalMs={next.intervalMs ?? 1500}
+      sessionLength={next.sessionLength ?? 40}
+      trialNumber={next.trialNumber ?? 0}
+      running={next.running ?? false}
       onSelectLevel={onSelectLevel}
       onSelectSpeed={onSelectSpeed}
       onOpenSettings={onOpenSettings}
-    />,
+    />
   )
+  const result = render(element(props))
   return {
     container: result.container as HTMLElement,
+    rerender: (next: Props) => result.rerender(element(next)),
     onSelectLevel,
     onSelectSpeed,
     onOpenSettings,
@@ -43,20 +45,30 @@ function buttonByName(name: string) {
   return screen.getByRole<HTMLButtonElement>('button', { name })
 }
 
-function isPressed(button: HTMLElement) {
-  return button.getAttribute('aria-pressed') === 'true'
-}
-
 function isDisabled(button: HTMLButtonElement) {
   return button.disabled
 }
 
+function expectPressed(button: HTMLElement, expected: boolean) {
+  const pressed = button.getAttribute('aria-pressed')
+  expect(pressed === 'true' || pressed === 'false').toBe(true)
+  expect(pressed).toBe(expected ? 'true' : 'false')
+}
+
+function expectGroupButtonTexts(groupName: string, expected: readonly string[]) {
+  const group = screen.getByRole('group', { name: groupName })
+  const buttons = within(group).getAllByRole('button')
+  expect(buttons.map((button) => button.textContent)).toEqual([...expected])
+}
+
 function expectSevenButtons(nLevel: number, intervalMs: number, running: boolean) {
+  expectGroupButtonTexts('N-back level', LEVEL_NAMES)
+  expectGroupButtonTexts('Stimulus interval', SPEED_NAMES)
   const pressedLevel = `${nLevel}-back`
   const pressedSpeed = `${(intervalMs / 1000).toFixed(1)} s`
   for (const name of [...LEVEL_NAMES, ...SPEED_NAMES]) {
     const button = buttonByName(name)
-    expect(isPressed(button)).toBe(name === pressedLevel || name === pressedSpeed)
+    expectPressed(button, name === pressedLevel || name === pressedSpeed)
     expect(isDisabled(button)).toBe(running)
   }
 }
@@ -67,8 +79,11 @@ function expectCounter(text: string) {
 }
 
 function expectIconsDecorative(container: HTMLElement) {
-  const icons = container.querySelectorAll('svg[aria-hidden="true"]')
+  const icons = container.querySelectorAll('svg')
   expect(icons).toHaveLength(2)
+  for (const icon of icons) {
+    expect(icon.getAttribute('aria-hidden')).toBe('true')
+  }
 }
 
 describe('Header', () => {
@@ -136,7 +151,7 @@ describe('Header', () => {
       intervalMs: 1500,
       sessionLength: 40,
     })
-    buttonByName('1-back').click()
+    fireEvent.click(buttonByName('1-back'))
     expect(onSelectLevel).toHaveBeenCalledTimes(1)
     expect(onSelectLevel).toHaveBeenCalledWith(1)
     expect(onSelectSpeed).not.toHaveBeenCalled()
@@ -150,7 +165,7 @@ describe('Header', () => {
       intervalMs: 1500,
       sessionLength: 40,
     })
-    buttonByName('3-back').click()
+    fireEvent.click(buttonByName('3-back'))
     expect(onSelectLevel).toHaveBeenCalledTimes(1)
     expect(onSelectLevel).toHaveBeenCalledWith(3)
     expect(onSelectSpeed).not.toHaveBeenCalled()
@@ -165,7 +180,7 @@ describe('Header', () => {
       sessionLength: 40,
     })
     for (const name of LEVEL_NAMES) {
-      buttonByName(name).click()
+      fireEvent.click(buttonByName(name))
     }
     expect(onSelectLevel.mock.calls).toEqual([[1], [2], [3], [4]])
     expect(onSelectSpeed).not.toHaveBeenCalled()
@@ -180,7 +195,7 @@ describe('Header', () => {
       sessionLength: 60,
       running: true,
     })
-    buttonByName('2-back').click()
+    fireEvent.click(buttonByName('2-back'))
     expect(onSelectLevel).not.toHaveBeenCalled()
     expect(onSelectSpeed).not.toHaveBeenCalled()
     expect(onOpenSettings).not.toHaveBeenCalled()
@@ -193,7 +208,7 @@ describe('Header', () => {
       intervalMs: 1500,
       sessionLength: 40,
     })
-    buttonByName('2.0 s').click()
+    fireEvent.click(buttonByName('2.0 s'))
     expect(onSelectSpeed).toHaveBeenCalledTimes(1)
     expect(onSelectSpeed).toHaveBeenCalledWith(2000)
     expect(onSelectLevel).not.toHaveBeenCalled()
@@ -207,7 +222,7 @@ describe('Header', () => {
       intervalMs: 1500,
       sessionLength: 40,
     })
-    buttonByName('1.5 s').click()
+    fireEvent.click(buttonByName('1.5 s'))
     expect(onSelectSpeed).toHaveBeenCalledTimes(1)
     expect(onSelectSpeed).toHaveBeenCalledWith(1500)
     expect(onSelectLevel).not.toHaveBeenCalled()
@@ -222,7 +237,7 @@ describe('Header', () => {
       sessionLength: 40,
     })
     for (const name of SPEED_NAMES) {
-      buttonByName(name).click()
+      fireEvent.click(buttonByName(name))
     }
     expect(onSelectSpeed.mock.calls).toEqual([[2500], [2000], [1500]])
     expect(onSelectLevel).not.toHaveBeenCalled()
@@ -237,7 +252,7 @@ describe('Header', () => {
       sessionLength: 40,
       running: true,
     })
-    buttonByName('2.5 s').click()
+    fireEvent.click(buttonByName('2.5 s'))
     expect(onSelectLevel).not.toHaveBeenCalled()
     expect(onSelectSpeed).not.toHaveBeenCalled()
     expect(onOpenSettings).not.toHaveBeenCalled()
@@ -252,7 +267,7 @@ describe('Header', () => {
     })
     const button = buttonByName('Open settings')
     expect(isDisabled(button)).toBe(false)
-    button.click()
+    fireEvent.click(button)
     expect(onOpenSettings).toHaveBeenCalledTimes(1)
     expect(onSelectLevel).not.toHaveBeenCalled()
     expect(onSelectSpeed).not.toHaveBeenCalled()
@@ -268,7 +283,7 @@ describe('Header', () => {
     })
     const button = buttonByName('Open settings')
     expect(isDisabled(button)).toBe(false)
-    button.click()
+    fireEvent.click(button)
     expect(onOpenSettings).toHaveBeenCalledTimes(1)
     expect(onSelectLevel).not.toHaveBeenCalled()
     expect(onSelectSpeed).not.toHaveBeenCalled()
@@ -285,8 +300,8 @@ describe('Header', () => {
     for (const name of [...LEVEL_NAMES, ...SPEED_NAMES]) {
       const button = buttonByName(name)
       expect(isDisabled(button)).toBe(true)
-      expect(isPressed(button)).toBe(name === '3-back' || name === '1.5 s')
-      button.click()
+      expectPressed(button, name === '3-back' || name === '1.5 s')
+      fireEvent.click(button)
     }
     expect(onSelectLevel).not.toHaveBeenCalled()
     expect(onSelectSpeed).not.toHaveBeenCalled()
@@ -319,5 +334,19 @@ describe('Header', () => {
     })
     expectCounter('Trial 17 / 60')
     expectSevenButtons(4, 1500, true)
+  })
+
+  it('new values move the pressed state and the counter', () => {
+    const { rerender } = renderHeader({
+      nLevel: 3,
+      intervalMs: 1500,
+      trialNumber: 17,
+      sessionLength: 60,
+    })
+    expectCounter('Trial 17 / 60')
+    expectSevenButtons(3, 1500, false)
+    rerender({ nLevel: 4, intervalMs: 2000, trialNumber: 5, sessionLength: 20 })
+    expectCounter('Trial 5 / 20')
+    expectSevenButtons(4, 2000, false)
   })
 })

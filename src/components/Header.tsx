@@ -65,9 +65,7 @@ export function Header({
                 type="button"
                 aria-pressed={active}
                 disabled={running}
-                onClick={() => {
-                  if (!running) onSelectLevel(level)
-                }}
+                onClick={() => onSelectLevel(level)}
                 className={`inline-flex items-center justify-center px-3 py-1 rounded-full font-label text-[12px] leading-[16px] tracking-[0.2px] font-semibold whitespace-nowrap shrink-0 transition-colors duration-100 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                   active
                     ? 'bg-primary text-on-primary'
@@ -93,9 +91,7 @@ export function Header({
                 type="button"
                 aria-pressed={active}
                 disabled={running}
-                onClick={() => {
-                  if (!running) onSelectSpeed(speed)
-                }}
+                onClick={() => onSelectSpeed(speed)}
                 className={`inline-flex items-center justify-center px-3 py-1 rounded-full font-mono text-[12px] leading-[16px] font-medium tabular-nums whitespace-nowrap shrink-0 transition-colors duration-100 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary ${
                   active
                     ? 'bg-secondary text-on-secondary'

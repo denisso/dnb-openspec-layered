@@ -96,6 +96,34 @@ is fixed, not the mutation.
 - [x] 3.13 Title icon not marked decorative (the title icon is not hidden
   from assistive technology). Verify: `npm test` fails; record the
   failing test names.
+- [x] 3.14 Level buttons in reverse order (the level buttons are rendered
+  in reverse order). Verify: `npm test` fails; record the failing test
+  names.
+- [x] 3.15 Speed buttons in reverse order (the speed buttons are rendered
+  in reverse order). Verify: `npm test` fails; record the failing test
+  names.
+- [x] 3.16 Buttons rendered outside their groups (the level and speed
+  buttons are rendered outside their role="group" containers). Verify:
+  `npm test` fails; record the failing test names.
+- [x] 3.17 aria-pressed omitted instead of "false" (non-pressed buttons
+  omit the aria-pressed attribute). Verify: `npm test` fails; record the
+  failing test names.
+- [x] 3.18 Pressed level frozen at the first render (the pressed level is
+  captured from the first n-level and does not follow later props).
+  Verify: `npm test` fails; record the failing test names.
+- [x] 3.19 Pressed speed frozen at the first render (the pressed speed is
+  captured from the first interval and does not follow later props).
+  Verify: `npm test` fails; record the failing test names.
+- [x] 3.20 Pressed level kept in local state and updated on click (the
+  pressed level lives in component state instead of coming from props and
+  changes when a level button is clicked). Verify: `npm test` fails;
+  record the failing test names.
+- [x] 3.21 Counter numbers chosen by `running` instead of the props
+  (running ? 17 : 0 and running ? 60 : 40). Verify: `npm test` fails;
+  record the failing test names.
+- [x] 3.22 An extra non-decorative icon (an additional svg without
+  aria-hidden is rendered). Verify: `npm test` fails; record the failing
+  test names.
 
 ## 4. Verification
 

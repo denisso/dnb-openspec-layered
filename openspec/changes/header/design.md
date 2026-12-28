@@ -71,9 +71,13 @@ space.
   the rendered order can never drift from the domain lists.
 - `aria-pressed` (not a class) carries the pressed state; tests assert
   it, so a "pressed state fixed to one level/speed" mutation fails.
-- Disabled and click suppression are driven by the same `running` prop:
-  while running, level/speed buttons are disabled and their handlers
-  report nothing.
+- Click suppression while running comes from the native `disabled`
+  attribute: the level/speed buttons are disabled from the `running`
+  prop and disabled buttons do not fire click, so their handlers have no
+  `running` guard.
+- The component is fully controlled: pressed state and counter are
+  recomputed from props on every render, so new props move the selection
+  and re-render the counter.
 - The counter formats both numbers as given; it never clamps or defaults
   them.
 

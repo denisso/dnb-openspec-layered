@@ -13,19 +13,22 @@ running, and clicks reporting the chosen value.
 ### Requirement: the title is a level-1 heading and the icons are decorative
 
 The feature SHALL render the text "Dual N-Back" as a level-1 heading. The
-header SHALL have a title icon and a settings icon, and both SHALL be
-decorative: hidden from assistive technology. A test can require both
-icons to be present and hidden, so the feature cannot pass with no icons.
+header SHALL have exactly two icons, a title icon and a settings icon, and
+both SHALL be decorative: hidden from assistive technology. No other icon
+SHALL be present. A test can require exactly these two icons to be
+present and hidden, so the feature cannot pass with no icons or with
+extra icons.
 
 #### Scenario: the title is a level-1 heading and icons are decorative
 
 - **WHEN** the feature is rendered with n-level 3, interval 1500, session
   length 40, trial number 0 and not running
-- **THEN** the level-1 heading "Dual N-Back" is present, the title icon
-  and the settings icon are hidden from assistive technology, the level
-  buttons 1-back, 2-back, 3-back, 4-back expose aria-pressed false,
-  false, true, false and are enabled, and the speed buttons 2.5 s, 2.0 s,
-  1.5 s expose aria-pressed false, false, true and are enabled
+- **THEN** the level-1 heading "Dual N-Back" is present, the header has
+  exactly two icons, the title icon and the settings icon, and both are
+  hidden from assistive technology, the level buttons 1-back, 2-back,
+  3-back, 4-back expose aria-pressed false, false, true, false and are
+  enabled, and the speed buttons 2.5 s, 2.0 s, 1.5 s expose aria-pressed
+  false, false, true and are enabled
 
 ### Requirement: the level group presses only the current level
 
@@ -291,3 +294,18 @@ change the trial number or the session length.
   text, the level buttons 1-back, 2-back, 3-back, 4-back expose aria-pressed
   false, false, false, true and are disabled, and the speed buttons 2.5 s,
   2.0 s, 1.5 s expose aria-pressed false, false, true and are disabled
+
+### Requirement: the selection and the counter follow the given values
+
+The feature SHALL derive the pressed level, the pressed speed and the
+counter text from the current props on every render, so passing new values
+moves the pressed state and updates the counter.
+
+#### Scenario: new values move the pressed state and the counter
+
+- **WHEN** the feature is rendered with n-level 3, interval 1500, trial
+  number 17, session length 60 and not running, then given n-level 4,
+  interval 2000, trial number 5 and session length 20
+- **THEN** only the level button 4-back and the speed button 2.0 s are
+  pressed, all seven level and speed buttons are enabled, and the trial
+  counter reads exactly "Trial 5 / 20" as its whole text
