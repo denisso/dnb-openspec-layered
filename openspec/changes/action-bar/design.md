@@ -44,16 +44,31 @@ component boundary (type-only import from domain).
   visible text content is "PositionA", "SoundL" and the phase label
   because the hints "A" and "L" are separate `aria-hidden` text nodes.
   The key hints also set `aria-keyshortcuts` on the buttons ("A"/"L").
+  The toggles carry no `aria-label`: the name comes from the visible
+  text, so removing or changing the visible label changes the accessible
+  name and fails the tests.
 - The primary button is not a toggle: it exposes no `aria-pressed` in any
   phase. The two toggle buttons always render `aria-pressed` as "true" or
   "false", never omitted, so an omitted attribute fails the tests.
 - Icons are exactly three lucide icons, one per button, each
   `aria-hidden="true"`. Tests require exactly three `svg` elements each
   hidden, so an extra icon or a missing `aria-hidden` fails.
-- Reference class names and theme token values may be reused to match
-  the look; the logic, structure and tests are written from scratch.
-  Tests assert roles, accessible names, `aria-pressed`, `disabled`,
-  order and text — not class names.
+- Layout, class names and icons match the reference
+  `ActionBar.tsx` (denisso/dual-and-back-stitch) verbatim: the root is a
+  `footer` (never a `header`), the two toggles are wrapped in a `div`,
+  and every element keeps the reference class names, including the
+  wrapper, the key-hint badges and all pressed, disabled and running
+  variants. The position icon is `Grip`, the sound icon is `AudioLines`;
+  the primary icon is `Square` while running, `ArrowRight` when complete
+  and `Play` otherwise. The reference `running` prop is not part of our
+  props: running is derived from `phase === 'running'`.
+- The pressed state is visible, not only `aria-pressed`: the reference
+  applies distinct background, border, icon and key-hint badge colors
+  when `posPressed`/`sndPressed` are true, and a distinct error styling
+  for the running primary button. The component keeps those class
+  variants so a pressed toggle and the running state are visually
+  distinct; a class-only mutation that flattens them must fail the
+  visual review even when the attribute tests pass.
 
 ## Risks / Trade-offs
 

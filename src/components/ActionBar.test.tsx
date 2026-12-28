@@ -88,25 +88,49 @@ describe('ActionBar', () => {
   })
 
   it('the position button is first and pressed while idle', () => {
-    renderBar({ phase: 'idle', audioEnabled: true, posPressed: true, sndPressed: false })
+    const { onPositionPress, onSoundPress, onStartStop } = renderBar({
+      phase: 'idle',
+      audioEnabled: true,
+      posPressed: true,
+      sndPressed: false,
+    })
     expectBar('idle', true, true, false)
     const button = buttonsInOrder()[0]
     const pressed = button.getAttribute('aria-pressed')
     fireEvent.click(button)
+    expect(onPositionPress).toHaveBeenCalledTimes(1)
+    expect(onSoundPress).not.toHaveBeenCalled()
+    expect(onStartStop).not.toHaveBeenCalled()
     expect(button.getAttribute('aria-pressed')).toBe(pressed)
   })
 
   it('the position button is first and not pressed while stopped', () => {
-    renderBar({ phase: 'stopped', audioEnabled: true, posPressed: false, sndPressed: true })
+    const { onPositionPress, onSoundPress, onStartStop } = renderBar({
+      phase: 'stopped',
+      audioEnabled: true,
+      posPressed: false,
+      sndPressed: true,
+    })
     expectBar('stopped', true, false, true)
+    expect(onPositionPress).not.toHaveBeenCalled()
+    expect(onSoundPress).not.toHaveBeenCalled()
+    expect(onStartStop).not.toHaveBeenCalled()
   })
 
   it('the sound button is second, pressed and enabled while running', () => {
-    renderBar({ phase: 'running', audioEnabled: true, posPressed: false, sndPressed: true })
+    const { onPositionPress, onSoundPress, onStartStop } = renderBar({
+      phase: 'running',
+      audioEnabled: true,
+      posPressed: false,
+      sndPressed: true,
+    })
     expectBar('running', true, false, true)
     const button = buttonsInOrder()[1]
     const pressed = button.getAttribute('aria-pressed')
     fireEvent.click(button)
+    expect(onSoundPress).toHaveBeenCalledTimes(1)
+    expect(onPositionPress).not.toHaveBeenCalled()
+    expect(onStartStop).not.toHaveBeenCalled()
     expect(button.getAttribute('aria-pressed')).toBe(pressed)
   })
 
