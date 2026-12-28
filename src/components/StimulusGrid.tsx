@@ -57,7 +57,7 @@ export function StimulusGrid({
       <div
         role="grid"
         aria-label="3 by 3 stimulus grid"
-        className="grid grid-cols-3 gap-4 p-4 rounded-xl bg-surface-container-low border border-outline-variant shadow-sm w-full max-w-[380px] aspect-square"
+        className="grid grid-cols-3 grid-rows-3 gap-4 p-4 rounded-xl bg-surface-container-low border border-outline-variant shadow-sm w-full max-w-[380px] aspect-square"
       >
         {Array.from({ length: CELL_COUNT }, (_, index) => {
           const cellState = (() => {

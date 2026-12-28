@@ -50,7 +50,10 @@ routing), the rest of the UI, animations beyond the reduced-motion rule.
   state so the ring and the marker cannot disagree); the hint line uses the
   body font token at the reference 13px/18px typography. The rules are
   written fresh; class names and theme token values from the reference may
-  be reused to match its look.
+  be reused to match its look. The three grid rows are fixed to equal
+  height (`grid-rows-3`) so a state change — the 2px borders on hit, miss
+  and lit-with-hints cells — never shifts a cell; this intentionally
+  deviates from the reference, whose implicit rows size from content.
 - **One computed state per cell**: each cell's presentation
   (`data-state`, `aria-selected`, styling, hint marker) is derived from a
   single per-cell state value ("idle" | "lit" | "hit" | "miss") computed
