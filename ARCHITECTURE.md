@@ -17,7 +17,7 @@ src/
 |---|---|
 | `domain` | `domain` |
 | `hooks` | `domain` |
-| `components` | `components`, types from `domain` |
+| `components` | `components`, types from `domain`, values from `domain/constants` |
 | `App.tsx` | `hooks`, `components`, `domain` |
 
 ## Data flow

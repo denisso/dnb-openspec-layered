@@ -47,7 +47,7 @@ export default defineConfig([
       '@typescript-eslint/no-restricted-imports': ['error', {
         patterns: [
           { regex: '(^|/)hooks(/|$)', message: 'components receive data via props.' },
-          { regex: '(^|/)domain(/|$)', allowTypeImports: true, message: 'Use import type from domain.' },
+          { regex: '(^|/)domain(?!/constants$)(/|$)', allowTypeImports: true, message: 'Use import type from domain; values only from domain/constants.' },
         ],
       }],
     },
