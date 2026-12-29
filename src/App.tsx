@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { accuracy } from './domain/scoring'
 import { SESSION_LENGTH_OPTIONS } from './domain/constants'
 import { ActionBar } from './components/ActionBar'
@@ -21,6 +21,10 @@ import type { NLevel } from './domain/types'
  * panel flag is raised when a block completes and lowered only by a close or
  * a new block. Level and speed changes never lower it. The header derives its
  * trial number and session length at render time from the loop state.
+ *
+ * The page content is wrapped in the reference root column so the header, the
+ * grid and the action bar are centred in a limited-width column on every
+ * viewport.
  */
 export default function App() {
   const { settings, setSettings } = useSettings()
@@ -30,14 +34,19 @@ export default function App() {
 
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [panelOpen, setPanelOpen] = useState(false)
+  const [seenPhase, setSeenPhase] = useState(state.phase)
 
   useSaveBestClearedN(state.bestClearedN)
 
-  useEffect(() => {
-    if (state.phase !== 'complete') return
-    const timer = setTimeout(() => setPanelOpen(true), 0)
-    return () => clearTimeout(timer)
-  }, [state.phase])
+  // Adjust the panel flag during render: the previously seen phase is kept in
+  // state, and when the phase differs the new phase is stored and the panel is
+  // opened on completion. Storing the same phase again is a no-op, so the
+  // adjustment is idempotent and cannot reopen the panel after a close while
+  // the phase stays complete. No effect and no timer are used.
+  if (seenPhase !== state.phase) {
+    setSeenPhase(state.phase)
+    if (state.phase === 'complete') setPanelOpen(true)
+  }
 
   const inBlock = state.phase === 'running' || state.phase === 'complete'
   const blockLength = SESSION_LENGTH_OPTIONS.find((length) => length === state.sequence.length)
@@ -78,7 +87,7 @@ export default function App() {
   useKeyboard({ onPosition: pressPos, onSound: pressSnd, onEscape: handleEscape })
 
   return (
-    <>
+    <div className="min-h-screen flex flex-col justify-between px-4 py-6 md:px-8 md:py-6 max-w-5xl mx-auto relative overflow-x-hidden">
       <Header
         nLevel={state.nLevel}
         intervalMs={intervalMs}
@@ -132,6 +141,6 @@ export default function App() {
           setSettings((prev) => ({ ...prev, sessionLength: length }))
         }
       />
-    </>
+    </div>
   )
 }

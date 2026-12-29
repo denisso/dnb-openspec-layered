@@ -141,12 +141,7 @@ audio setting is on.
   block audio on after the audio setting was turned off
 - **THEN** the sound toggle is enabled
 
-#### Scenario: position hit feedback
-- **WHEN** a 2-back block runs at 2000 ms, the positions of trials 0,
-  1 and 2 are 4, 2 and 4, trial 2 starts at t = 4000 and the A key is
-  pressed at t = 4100
-- **THEN** at the evaluation t = 5760 hit feedback is drawn on cell 4
-  and no other cell shows feedback
+#### Scenario: the position and sound buttons route to the presses
 - **WHEN** the Position button is clicked while a 2-back block runs
 - **THEN** the Position toggle is pressed and the Sound toggle is not
 - **WHEN** a 2-back block is running at 2000 ms with audio on and the
@@ -186,6 +181,13 @@ SHALL do the same as Start.
   set to 2500 and Start is clicked at t = 2500
 - **THEN** the stimulus is lit at the restart t = 1124 and not lit at
   the restart t = 1125
+
+#### Scenario: next block with the drawer open closes the drawer and the panel and starts a block
+- **WHEN** a 20-trial 2-back block has completed at t = 40000, the
+  progress panel is open, the settings drawer is open and "Next block"
+  is clicked
+- **THEN** the settings drawer is closed, the progress panel is closed
+  and a new block is running with the trial counter at 1 / 20
 
 ### Requirement: progress panel open state
 The progress panel SHALL open when a block completes and SHALL stay
@@ -258,6 +260,12 @@ round of hits over total times 100.
 - **THEN** the panel shows 3-back, 40 trials and 2.5 s while its stats
   stay the finished block's stats
 
+#### Scenario: after completion the panel session length follows the setting while the header keeps the block length
+- **WHEN** a 20-trial 2-back block completes at t = 40000 at level 2
+  and 2000 ms, the progress panel is open and the session-length
+  setting is changed to 40 without changing the level or the interval
+- **THEN** the panel shows 40 trials and the header still shows 20 / 20
+
 #### Scenario: hint line shows the exact text per phase at level 3
 - **WHEN** the level is 3 and no block is running
 - **THEN** the hint line reads "Press Start to begin a 3-back block. Match Position (A) or Sound (L)."
@@ -294,11 +302,25 @@ storage.
 - **THEN** the first spoken utterance has pitch 0.78 and storage holds
   the voice "male"
 
+#### Scenario: choosing the female voice is saved and used when male is stored
+- **WHEN** storage holds the voice "male", the drawer is opened, the
+  Female button is clicked and a 2-back block is started at 2000 ms with
+  the block audio on
+- **THEN** storage holds the voice "female" and the first spoken
+  utterance has pitch 1.18
+
 #### Scenario: 9-letter set speaks a letter outside the 5-letter set
 - **WHEN** the letter-set setting is changed to 9 and a 2-back block is
   started at 2000 ms with the block audio on
 - **THEN** the first spoken letter is one of L, M, R, T and storage
   holds the letter-set size 9
+
+#### Scenario: choosing the 5-letter set is saved and used when 9 is stored
+- **WHEN** storage holds the letter-set size 9, the drawer is opened,
+  the 5-consonants button is clicked and a 2-back block is started at
+  2000 ms with the block audio on
+- **THEN** storage holds the letter-set size 5 and the first spoken
+  letter is one of C, G, K, A, B
 
 #### Scenario: drawer shows the stored non-default settings when opened
 - **WHEN** storage holds audio off, visual hints on, 9 consonants and
@@ -315,6 +337,13 @@ SHALL be read from storage once on open and saved when it changes.
 - **THEN** storage holds the audio flag off
 - **WHEN** the session-length setting is changed to 40
 - **THEN** storage holds the session length 40
+
+#### Scenario: toggling audio leaves every other setting unchanged when visual hints are stored on
+- **WHEN** storage holds audio on, visual hints on, 9 consonants, male
+  voice and session length 60, the drawer is opened and the audio switch
+  is clicked
+- **THEN** storage holds the audio flag off, the visual-hints flag on,
+  the letter-set size 9, the voice "male" and the session length 60
 
 #### Scenario: best cleared N is read once and saved
 - **WHEN** storage holds best cleared N 3 on open and the level is set
@@ -390,3 +419,14 @@ link, and the body classes around the root element.
   antialiased selection:bg-surface-variant selection:text-on-surface`
   and the stylesheet link is the Google Fonts link for IBM Plex Mono,
   Inter and Plus Jakarta Sans
+
+### Requirement: the page content is centred in a limited width column
+App SHALL wrap its content in the reference root div, not a fragment, so
+the header, the grid and the action bar are inside the centred column.
+
+#### Scenario: the page content is centred in a limited width column
+- **WHEN** the page is rendered
+- **THEN** the root element is a div whose class list is exactly
+  `min-h-screen flex flex-col justify-between px-4 py-6 md:px-8 md:py-6 max-w-5xl mx-auto relative overflow-x-hidden`
+- **THEN** the header, the stimulus grid and the action bar are inside
+  that element

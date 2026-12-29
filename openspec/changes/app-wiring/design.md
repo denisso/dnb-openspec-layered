@@ -135,6 +135,11 @@ behavior contract.
 - **index.html is content, not behavior.** It is replaced verbatim with
   the reference shell (title, metas, fonts, body classes, `#root`).
   `src/main.tsx` and `src/index.css` are unchanged.
+- **The page content is wrapped in the reference root div, not a fragment.**
+  App renders a single root `<div>` whose class list is exactly
+  `min-h-screen flex flex-col justify-between px-4 py-6 md:px-8 md:py-6 max-w-5xl mx-auto relative overflow-x-hidden`
+  and the header, stimulus grid and action bar are children of that div, so
+  the shell is centred in a limited-width column on every viewport.
 - **Test harness (recorded for `tasks.md`).** The integration suite
   renders `<App />` with the real hooks and components in jsdom, uses
   `vi.useFakeTimers()`, stubs `window.localStorage` (cleared), stubs
