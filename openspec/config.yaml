@@ -41,7 +41,7 @@ context: |
   Dependency rules:
   - domain imports only from domain
   - hooks import from domain
-  - components import only types from domain
+  - components import from components, only types from domain, and values from domain/constants
   - App imports from hooks, components and domain
 
   ## Testing
