@@ -24,12 +24,14 @@ shows miss feedback, on that same cell. A 2-back match requires a
 trial index of 2 or later.
 
 #### Scenario: the lit cell follows the visible stimulus
-- **WHEN** a 2-back block runs at 2000 ms and the current trial's
-  position is 4 and the stimulus is visible at t = 0
-- **THEN** cell 4 is lit and no other cell is lit
+- **WHEN** a 2-back block runs at 2000 ms, the position of trial 0 is 4
+  and the position of trial 1 is 2, and the stimulus is visible at t = 0
+- **THEN** the lit cell index list is exactly [4]
 - **WHEN** the hide boundary at `round(2000 * 0.45)` = 900 ms is
   reached
-- **THEN** no cell is lit
+- **THEN** the lit cell index list is exactly []
+- **WHEN** trial 1 starts at t = 2000 ms
+- **THEN** the lit cell index list is exactly [2]
 
 #### Scenario: position hit feedback
 - **WHEN** a 2-back block runs at 2000 ms, the positions of trials 0,
@@ -205,11 +207,14 @@ the speed SHALL NOT close it.
   2000 to 2500
 - **THEN** the progress panel is still open
 
-#### Scenario: panel closes on close and on a new block
+#### Scenario: panel closes on close
 - **WHEN** the progress panel is open and the close control is clicked
 - **THEN** the progress panel is closed
-- **WHEN** the progress panel is open, the level is changed from 2 to 3
-  and Start is clicked
+
+#### Scenario: panel closes on a new block after a level change
+- **WHEN** the progress panel is open and the level is changed from 2 to 3
+- **THEN** the progress panel is still open
+- **WHEN** Start is clicked
 - **THEN** the progress panel is closed
 
 #### Scenario: panel opens again after a second block
@@ -421,8 +426,8 @@ link, and the body classes around the root element.
   Inter and Plus Jakarta Sans
 
 ### Requirement: the page content is centred in a limited width column
-App SHALL wrap its content in the reference root div, not a fragment, so
-the header, the grid and the action bar are inside the centred column.
+The page content SHALL be wrapped in a centred limited-width column so
+the header, the grid and the action bar are inside that column.
 
 #### Scenario: the page content is centred in a limited width column
 - **WHEN** the page is rendered

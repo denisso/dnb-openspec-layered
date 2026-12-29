@@ -265,6 +265,12 @@ function completePanelState(): void {
   expect(panel()).not.toBeNull()
 }
 
+function litCellIndexes(): number[] {
+  return Array.from(document.querySelectorAll('[role="gridcell"]'))
+    .map((cell, index) => (cell.getAttribute('data-state') === 'lit' ? index : -1))
+    .filter((index) => index >= 0)
+}
+
 beforeEach(() => {
   vi.restoreAllMocks()
   lastUtterance = null
@@ -300,12 +306,18 @@ afterEach(() => {
 describe('App wiring', () => {
   it('the lit cell follows the visible stimulus', () => {
     renderApp()
-    const trials = trialsFor(20, 4, 'C')
+    const trials = [
+      { pos: 4, letter: 'C' },
+      { pos: 2, letter: 'G' },
+      ...Array.from({ length: 18 }, () => ({ pos: 4, letter: 'C' })),
+    ]
     vi.spyOn(Math, 'random').mockImplementation(rngFromTrials(trials, 2, LETTERS_5))
     clickStart()
-    expect(document.querySelector('[data-state="lit"]')).not.toBeNull()
+    expect(litCellIndexes()).toEqual([4])
     act(() => vi.advanceTimersByTime(900))
-    expect(document.querySelector('[data-state="lit"]')).toBeNull()
+    expect(litCellIndexes()).toEqual([])
+    act(() => vi.advanceTimersByTime(1100))
+    expect(litCellIndexes()).toEqual([2])
   })
 
   it('position hit feedback', () => {
@@ -322,7 +334,11 @@ describe('App wiring', () => {
     const hitCells = cells
       .map((cell, index) => (cell.getAttribute('data-state') === 'hit' ? index : -1))
       .filter((index) => index >= 0)
+    const missCells = cells
+      .map((cell, index) => (cell.getAttribute('data-state') === 'miss' ? index : -1))
+      .filter((index) => index >= 0)
     expect(hitCells).toEqual([4])
+    expect(missCells).toEqual([])
     expect(cells[0].getAttribute('data-state')).not.toBe('hit')
   })
 
@@ -339,7 +355,11 @@ describe('App wiring', () => {
     const missCells = cells
       .map((cell, index) => (cell.getAttribute('data-state') === 'miss' ? index : -1))
       .filter((index) => index >= 0)
+    const hitCells = cells
+      .map((cell, index) => (cell.getAttribute('data-state') === 'hit' ? index : -1))
+      .filter((index) => index >= 0)
     expect(missCells).toEqual([4])
+    expect(hitCells).toEqual([])
   })
 
   it('position false-alarm feedback', () => {
@@ -356,7 +376,11 @@ describe('App wiring', () => {
     const missCells = cells
       .map((cell, index) => (cell.getAttribute('data-state') === 'miss' ? index : -1))
       .filter((index) => index >= 0)
+    const hitCells = cells
+      .map((cell, index) => (cell.getAttribute('data-state') === 'hit' ? index : -1))
+      .filter((index) => index >= 0)
     expect(missCells).toEqual([4])
+    expect(hitCells).toEqual([])
   })
 
   it('no position feedback', () => {
@@ -387,7 +411,9 @@ describe('App wiring', () => {
     const trials = Array.from({ length: 20 }, (_, i) => ({ pos: i % 9, letter: LETTERS_5[i % 5] }))
     vi.spyOn(Math, 'random').mockImplementation(rngFromTrials(trials, 2, LETTERS_5))
     clickStart()
-    for (let step = 0; step < 20; step++) act(() => vi.advanceTimersByTime(2000))
+    for (let step = 0; step < 19; step++) act(() => vi.advanceTimersByTime(2000))
+    expect(screen.getByText('20 / 20')).not.toBeNull()
+    act(() => vi.advanceTimersByTime(2000))
     expect(screen.getByText('20 / 20')).not.toBeNull()
   })
 
@@ -559,6 +585,7 @@ describe('App wiring', () => {
     startBlock(BLOCK_57_POS, BLOCK_57_LETTERS, [], [], 2)
     fireEvent.click(screen.getByRole('button', { name: 'Next block' }))
     expect(screen.queryByRole('complementary', { name: 'Block progress summary' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull()
     expect(screen.getByText('1 / 20')).not.toBeNull()
   })
 
@@ -586,13 +613,20 @@ describe('App wiring', () => {
     expect(screen.queryByRole('complementary', { name: 'Block progress summary' })).not.toBeNull()
   })
 
-  it('panel closes on close and on a new block', () => {
+  it('panel closes on close', () => {
     renderApp()
     startBlock(BLOCK_57_POS, BLOCK_57_LETTERS, [], [], 2)
     completePanelState()
     fireEvent.click(screen.getByRole('button', { name: 'Close summary' }))
     expect(screen.queryByRole('complementary', { name: 'Block progress summary' })).toBeNull()
+  })
+
+  it('panel closes on a new block after a level change', () => {
+    renderApp()
+    startBlock(BLOCK_57_POS, BLOCK_57_LETTERS, [], [], 2)
+    completePanelState()
     clickLevel(3)
+    expect(screen.queryByRole('complementary', { name: 'Block progress summary' })).not.toBeNull()
     clickStart()
     expect(screen.queryByRole('complementary', { name: 'Block progress summary' })).toBeNull()
   })
@@ -896,6 +930,7 @@ describe('App wiring', () => {
     expect(screen.getByRole('dialog', { name: 'Settings' })).not.toBeNull()
     pressEscape()
     expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull()
+    expect(screen.queryByRole('complementary', { name: 'Block progress summary' })).not.toBeNull()
     pressEscape()
     expect(screen.queryByRole('complementary', { name: 'Block progress summary' })).toBeNull()
   })
