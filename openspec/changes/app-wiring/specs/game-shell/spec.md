@@ -42,9 +42,10 @@ trial index of 2 or later.
 
 #### Scenario: position miss feedback
 - **WHEN** a 2-back block runs at 2000 ms, the positions of trials 0,
-  1 and 2 are 4, 2 and 4, trial 2 starts at t = 4000 and the position
+  1 and 2 are 7, 2 and 7, trial 2 starts at t = 4000 and the position
   channel is not pressed before evaluation at t = 5760
-- **THEN** miss feedback is drawn on cell 4
+- **THEN** miss feedback is drawn on cell 7 and no other cell shows
+  feedback
 
 #### Scenario: position false-alarm feedback
 - **WHEN** a 2-back block runs at 2000 ms, the positions of trials 0,
@@ -170,7 +171,7 @@ SHALL do the same as Start.
 - **WHEN** a 2-back block is running at 2000 ms and Stop is clicked at
   t = 400
 - **THEN** the block is stopped, the trial counter shows 0, no cell is
-  lit and the cancel-call count increased
+  lit and speech is cancelled
 
 #### Scenario: next block closes the panel and starts a block
 - **WHEN** a 20-trial 2-back block has completed at t = 40000, the

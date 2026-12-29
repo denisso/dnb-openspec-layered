@@ -344,7 +344,7 @@ describe('App wiring', () => {
 
   it('position miss feedback', () => {
     renderApp()
-    const positions = [4, 2, 4]
+    const positions = [7, 2, 7]
     const letters = ['C', 'G', 'C']
     const trials = positions.map((pos, i) => ({ pos, letter: letters[i] }))
     vi.spyOn(Math, 'random').mockImplementation(rngFromTrials(trials, 2, LETTERS_5))
@@ -358,7 +358,7 @@ describe('App wiring', () => {
     const hitCells = cells
       .map((cell, index) => (cell.getAttribute('data-state') === 'hit' ? index : -1))
       .filter((index) => index >= 0)
-    expect(missCells).toEqual([4])
+    expect(missCells).toEqual([7])
     expect(hitCells).toEqual([])
   })
 
