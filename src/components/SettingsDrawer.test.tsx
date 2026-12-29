@@ -136,13 +136,8 @@ function expectFullState(settings: GameSettings) {
     'Visual hints',
     'Emphasise the lit cell with a crisp border for beginners.',
   )
-  const audioInDom = bodyChildren[1].querySelector('[role="switch"]')
-  const visualInDom = bodyChildren[2].querySelector('[role="switch"]')
-  expect(audioInDom).not.toBeNull()
-  expect(visualInDom).not.toBeNull()
-  expect(
-    audioInDom!.compareDocumentPosition(visualInDom!) & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy()
+  expect(bodyChildren[1].querySelector('[role="switch"]')).toBe(audioSwitch)
+  expect(bodyChildren[2].querySelector('[role="switch"]')).toBe(visualSwitch)
 
   expect(audioSwitch.getAttribute('aria-checked')).toBe(settings.audioEnabled ? 'true' : 'false')
   expect(visualSwitch.getAttribute('aria-checked')).toBe(settings.visualHints ? 'true' : 'false')
