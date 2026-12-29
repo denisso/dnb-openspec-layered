@@ -2,7 +2,7 @@
 
 ## 1. Settings drawer component and test
 
-- [ ] 1.1 Create the presentational settings drawer in `src/components/`
+- [x] 1.1 Create the presentational settings drawer in `src/components/`
   with props `open` (boolean), `settings` (a `GameSettings` type import
   only), `onClose`, `onToggleAudio`, `onToggleVisualHints`,
   `onChangeLetterSet` (`(size: LetterSetSize) => void`), `onChangeVoice`
@@ -55,135 +55,48 @@ the task result, then reverts the mutation. No other code changes.
 Every mutation is run and reported with the failing test names; a
 surviving mutant means the test is fixed, not the mutation.
 
-- [ ] 2.1 Audio switch frozen at the first render (the "Audio cues"
-  `aria-checked` is captured from the first `settings.audioEnabled` and
-  does not follow later props). Verify: `npm test` fails; record the
-  failing test names.
-- [ ] 2.2 Visual hints switch frozen at the first render (the "Visual
-  hints" `aria-checked` is captured from the first
-  `settings.visualHints` and does not follow later props). Verify:
-  `npm test` fails; record the failing test names.
-- [ ] 2.3 Letter set group frozen at the first render (the
-  `aria-pressed` values of the "5 consonants" and "9 consonants"
-  buttons are captured from the first `settings.letterSetSize` and do
-  not follow later props). Verify: `npm test` fails; record the failing
-  test names.
-- [ ] 2.4 Voice group frozen at the first render (the `aria-pressed`
-  values of the "Female" and "Male" buttons are captured from the first
-  `settings.voiceType` and do not follow later props). Verify: `npm
-  test` fails; record the failing test names.
-- [ ] 2.5 Session length group frozen at the first render (the
-  `aria-pressed` values of the "20", "40" and "60" buttons are captured
-  from the first `settings.sessionLength` and do not follow later
-  props). Verify: `npm test` fails; record the failing test names.
-- [ ] 2.6 Local state updated on click (a switch or group selection is
-  kept in component state and changes when a control is clicked, so the
-  `aria-checked`/`aria-pressed` values change after a click). Verify:
-  `npm test` fails; record the failing test names.
-- [ ] 2.7 Audio and hints callbacks swapped (the "Audio cues" switch
-  calls the visual hints toggle report and the "Visual hints" switch
-  calls the audio toggle report). Verify: `npm test` fails; record the
-  failing test names.
-- [ ] 2.8 A letter set click also reports an audio toggle (a letter set
-  button click invokes the audio toggle report as well as the letter
-  set report). Verify: `npm test` fails; record the failing test names.
-- [ ] 2.9 Letter set always reports 9 (the "5 consonants" button
-  reports 9). Verify: `npm test` fails; record the failing test names.
-- [ ] 2.10 Voice always reports "male" (the "Female" button reports
-  "male"). Verify: `npm test` fails; record the failing test names.
-- [ ] 2.11 Session length always reports 40 (the "20" button reports 40
-  and the "60" button reports 40). Verify: `npm test` fails; record the
-  failing test names.
-- [ ] 2.12 Click on the selected option ignored: letter set (a letter
-  set button does not call the letter set report when the option is
-  already selected). Verify: `npm test` fails; record the failing test
-  names.
-- [ ] 2.13 Click on the selected option ignored: voice (a voice button
-  does not call the voice report when the option is already selected).
-  Verify: `npm test` fails; record the failing test names.
-- [ ] 2.14 Click on the selected option ignored: session length (a
-  session length button does not call the session length report when
-  the option is already selected). Verify: `npm test` fails; record the
-  failing test names.
-- [ ] 2.15 Switch not reporting when on: audio (the "Audio cues" switch
-  does not call the audio toggle report when audio is already on).
-  Verify: `npm test` fails; record the failing test names.
-- [ ] 2.16 Switch not reporting when on: hints (the "Visual hints"
-  switch does not call the visual hints toggle report when hints are
-  already on). Verify: `npm test` fails; record the failing test names.
-- [ ] 2.17 Backdrop not closing (the backdrop click does not call the
-  close report). Verify: `npm test` fails; record the failing test
-  names.
-- [ ] 2.18 Close button not closing (the close button click does not
-  call the close report). Verify: `npm test` fails; record the failing
-  test names.
-- [ ] 2.19 Click inside closing: the dialog element calls the close
-  report (a click on the dialog element invokes the close report).
-  Verify: `npm test` fails; record the failing test names.
-- [ ] 2.20 Rendering while closed (the dialog, backdrop or controls are
-  rendered even when the drawer is closed). Verify: `npm test` fails;
-  record the failing test names.
-- [ ] 2.21 Backdrop without aria-hidden (the backdrop `div` is not
-  `aria-hidden="true"`). Verify: `npm test` fails; record the failing
-  test names.
-- [ ] 2.22 Dialog without aria-modal (the dialog element is not
-  `aria-modal="true"`). Verify: `npm test` fails; record the failing
-  test names.
-- [ ] 2.23 Switches swapped (the "Audio cues" and "Visual hints"
-  switches are rendered in the wrong order). Verify: `npm test` fails;
-  record the failing test names.
-- [ ] 2.24 Groups swapped (the "Letter set", "Spoken voice" and
-  "Session length" groups are rendered in a different order). Verify:
-  `npm test` fails; record the failing test names.
-- [ ] 2.25 Session length options reversed (the "Session length" group
-  renders "60", "40", "20" instead of "20", "40", "60"). Verify: `npm
-  test` fails; record the failing test names.
-- [ ] 2.26 Session length group without aria-labelledby (the "Session
-  length" group has no `aria-labelledby`, so it has no accessible name
-  from its visible label). Verify: `npm test` fails; record the failing
-  test names.
-- [ ] 2.27 Missing description: audio (the "Audio cues" switch's
-  `aria-describedby` is dropped, so the accessible description is
-  empty). Verify: `npm test` fails; record the failing test names.
-- [ ] 2.28 Missing description: hints (the "Visual hints" switch's
-  `aria-describedby` is dropped, so the accessible description is
-  empty). Verify: `npm test` fails; record the failing test names.
-- [ ] 2.29 Close icon not hidden (the `X` icon inside the close button
-  is not `aria-hidden="true"`). Verify: `npm test` fails; record the
-  failing test names.
-- [ ] 2.30 Backdrop rendered while closed (the backdrop `div` is
-  rendered even when the drawer is closed). Verify: `npm test` fails;
-  record the failing test names.
-- [ ] 2.31 Audio description id moved to the label (the `aria-describedby`
-  on the "Audio cues" switch points at the label span instead of the
-  description span). Verify: `npm test` fails; record the failing test
-  names.
-- [ ] 2.32 Hints description id moved to the label (the `aria-describedby`
-  on the "Visual hints" switch points at the label span instead of the
-  description span). Verify: `npm test` fails; record the failing test
-  names.
-- [ ] 2.33 Selected "5" reports 9 (the "5 consonants" button reports 9
-  when the letter set is 5). Verify: `npm test` fails; record the
-  failing test names.
-- [ ] 2.34 Selected "Female" reports "male" (the "Female" button reports
-  "male" when voice is female). Verify: `npm test` fails; record the
-  failing test names.
-- [ ] 2.35 Selected "20" reports 40 (the "20" button reports 40 when
-  session length is 20). Verify: `npm test` fails; record the failing
-  test names.
-- [ ] 2.36 Heading rendered as h3 (the "Settings" heading is an `h3`
-  instead of `h2`). Verify: `npm test` fails; record the failing test
-  names.
-- [ ] 2.37 Groups rendered before the switches (the three groups are
-  rendered before the two switches). Verify: `npm test` fails; record
-  the failing test names.
-- [ ] 2.38 Close report called during render (the close report is invoked
-  when the drawer renders, not only on a backdrop or close button
-  click). Verify: `npm test` fails; record the failing test names.
+- [x] 2.1 Audio switch frozen at the first render (the "Audio cues" `aria-checked` is captured from the first `settings.audioEnabled` and does not follow later props). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; the audio switch is checked and described when audio is on; the visual hints switch is checked and described when hints are on; both switches follow new settings on rerender; both switches are clicked in both states and the values stay unchanged; the letter set group reports 5 when the 5 button is clicked, selected or not; the letter set group reports 9 when the 9 button is clicked, selected or not; the voice group reports female when the Female button is clicked, selected or not; the voice group reports male when the Male button is clicked, selected or not; the session length group reports 20 when the 20 button is clicked, selected or not; the session length group reports 40 when the 40 button is clicked, selected or not; the session length group reports 60 when the 60 button is clicked, selected or not; a click changes no value and the full state follows new settings.
+- [x] 2.2 Visual hints switch frozen at the first render (the "Visual hints" `aria-checked` is captured from the first `settings.visualHints` and does not follow later props). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; the audio switch is checked and described when audio is on; the visual hints switch is checked and described when hints are on; both switches follow new settings on rerender; both switches are clicked in both states and the values stay unchanged; the letter set group reports 5 when the 5 button is clicked, selected or not; the letter set group reports 9 when the 9 button is clicked, selected or not; the voice group reports female when the Female button is clicked, selected or not; the voice group reports male when the Male button is clicked, selected or not; the session length group reports 20 when the 20 button is clicked, selected or not; the session length group reports 40 when the 40 button is clicked, selected or not; the session length group reports 60 when the 60 button is clicked, selected or not; a click changes no value and the full state follows new settings.
+- [x] 2.3 Letter set group frozen at the first render (the `aria-pressed` values of the "5 consonants" and "9 consonants" buttons are captured from the first `settings.letterSetSize` and do not follow later props). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; the letter set group reports 5 when the 5 button is clicked, selected or not; the letter set group reports 9 when the 9 button is clicked, selected or not; a click changes no value and the full state follows new settings.
+- [x] 2.4 Voice group frozen at the first render (the `aria-pressed` values of the "Female" and "Male" buttons are captured from the first `settings.voiceType` and do not follow later props). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; the voice group reports female when the Female button is clicked, selected or not; the voice group reports male when the Male button is clicked, selected or not; a click changes no value and the full state follows new settings.
+- [x] 2.5 Session length group frozen at the first render (the `aria-pressed` values of the "20", "40" and "60" buttons are captured from the first `settings.sessionLength` and do not follow later props). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; the session length group reports 20 when the 20 button is clicked, selected or not; the session length group reports 40 when the 40 button is clicked, selected or not; the session length group reports 60 when the 60 button is clicked, selected or not; a click changes no value and the full state follows new settings.
+- [x] 2.6 Local state updated on click (a switch or group selection is kept in component state and changes when a control is clicked, so the `aria-checked`/`aria-pressed` values change after a click). Verify: `npm test` fails; failing tests: the audio switch is checked and described when audio is on; both switches follow new settings on rerender; both switches are clicked in both states and the values stay unchanged; a click changes no value and the full state follows new settings.
+- [x] 2.7 Audio and hints callbacks swapped (the "Audio cues" switch calls the visual hints toggle report and the "Visual hints" switch calls the audio toggle report). Verify: `npm test` fails; failing tests: the audio switch is checked and described when audio is on; the visual hints switch is checked and described when hints are on; both switches are clicked in both states and the values stay unchanged; a click changes no value and the full state follows new settings.
+- [x] 2.8 A letter set click also reports an audio toggle (a letter set button click invokes the audio toggle report as well as the letter set report). Verify: `npm test` fails; failing tests: the letter set group reports 5 when the 5 button is clicked, selected or not; the letter set group reports 9 when the 9 button is clicked, selected or not; a click changes no value and the full state follows new settings.
+- [x] 2.9 Letter set always reports 9 (the "5 consonants" button reports 9). Verify: `npm test` fails; failing tests: the letter set group reports 5 when the 5 button is clicked, selected or not; a click changes no value and the full state follows new settings.
+- [x] 2.10 Voice always reports "male" (the "Female" button reports "male"). Verify: `npm test` fails; failing tests: the voice group reports female when the Female button is clicked, selected or not.
+- [x] 2.11 Session length always reports 40 (the "20" button reports 40 and the "60" button reports 40). Verify: `npm test` fails; failing tests: the session length group reports 20 when the 20 button is clicked, selected or not; the session length group reports 60 when the 60 button is clicked, selected or not; a click changes no value and the full state follows new settings.
+- [x] 2.12 Click on the selected option ignored: letter set (a letter set button does not call the letter set report when the option is already selected). Verify: `npm test` fails; failing tests: the letter set group reports 5 when the 5 button is clicked, selected or not; the letter set group reports 9 when the 9 button is clicked, selected or not.
+- [x] 2.13 Click on the selected option ignored: voice (a voice button does not call the voice report when the option is already selected). Verify: `npm test` fails; failing tests: the voice group reports female when the Female button is clicked, selected or not; the voice group reports male when the Male button is clicked, selected or not.
+- [x] 2.14 Click on the selected option ignored: session length (a session length button does not call the session length report when the option is already selected). Verify: `npm test` fails; failing tests: the session length group reports 20 when the 20 button is clicked, selected or not; the session length group reports 40 when the 40 button is clicked, selected or not; the session length group reports 60 when the 60 button is clicked, selected or not.
+- [x] 2.15 Switch not reporting when on: audio (the "Audio cues" switch does not call the audio toggle report when audio is already on). Verify: `npm test` fails; failing tests: the audio switch is checked and described when audio is on; both switches are clicked in both states and the values stay unchanged.
+- [x] 2.16 Switch not reporting when on: hints (the "Visual hints" switch does not call the visual hints toggle report when hints are already on). Verify: `npm test` fails; failing tests: the visual hints switch is checked and described when hints are on; both switches are clicked in both states and the values stay unchanged.
+- [x] 2.17 Backdrop not closing (the backdrop click does not call the close report). Verify: `npm test` fails; failing tests: the backdrop calls the close report.
+- [x] 2.18 Close button not closing (the close button click does not call the close report). Verify: `npm test` fails; failing tests: the close button calls the close report.
+- [x] 2.19 Click inside closing: the dialog element calls the close report (a click on the dialog element invokes the close report). Verify: `npm test` fails; failing tests: the close button calls the close report; a click inside the dialog does not close; the audio switch is checked and described when audio is on; the visual hints switch is checked and described when hints are on; both switches are clicked in both states and the values stay unchanged; the letter set group reports 5 when the 5 button is clicked, selected or not; the letter set group reports 9 when the 9 button is clicked, selected or not; the voice group reports female when the Female button is clicked, selected or not; the voice group reports male when the Male button is clicked, selected or not; the session length group reports 20 when the 20 button is clicked, selected or not; the session length group reports 40 when the 40 button is clicked, selected or not; the session length group reports 60 when the 60 button is clicked, selected or not; a click changes no value and the full state follows new settings.
+- [x] 2.20 Rendering while closed (the dialog, backdrop or controls are rendered even when the drawer is closed). Verify: `npm test` fails; failing tests: rendering while closed renders nothing at all; open then closed then open renders the full state, then nothing, then the full state again.
+- [x] 2.21 Backdrop without aria-hidden (the backdrop `div` is not `aria-hidden="true"`). Verify: `npm test` fails; failing tests: the backdrop calls the close report.
+- [x] 2.22 Dialog without aria-modal (the dialog element is not `aria-modal="true"`). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; a click changes no value and the full state follows new settings.
+- [x] 2.23 Switches swapped (the "Audio cues" and "Visual hints" switches are rendered in the wrong order). Verify: `npm test` fails; failing tests: the audio switch is checked and described when audio is on; both switches follow new settings on rerender.
+- [x] 2.24 Groups swapped (the "Letter set", "Spoken voice" and "Session length" groups are rendered in a different order). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; a click changes no value and the full state follows new settings.
+- [x] 2.25 Session length options reversed (the "Session length" group renders "60", "40", "20" instead of "20", "40", "60"). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; the session length group reports 20 when the 20 button is clicked, selected or not; the session length group reports 40 when the 40 button is clicked, selected or not; the session length group reports 60 when the 60 button is clicked, selected or not; a click changes no value and the full state follows new settings.
+- [x] 2.26 Session length group without aria-labelledby (the "Session length" group has no `aria-labelledby`, so it has no accessible name from its visible label). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; the session length group reports 20 when the 20 button is clicked, selected or not; the session length group reports 40 when the 40 button is clicked, selected or not; the session length group reports 60 when the 60 button is clicked, selected or not; a click changes no value and the full state follows new settings.
+- [x] 2.27 Missing description: audio (the "Audio cues" switch's `aria-describedby` is dropped, so the accessible description is empty). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; the audio switch is checked and described when audio is on; the visual hints switch is checked and described when hints are on; a click changes no value and the full state follows new settings.
+- [x] 2.28 Missing description: hints (the "Visual hints" switch's `aria-describedby` is dropped, so the accessible description is empty). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; the audio switch is checked and described when audio is on; the visual hints switch is checked and described when hints are on; a click changes no value and the full state follows new settings.
+- [x] 2.29 Close icon not hidden (the `X` icon inside the close button is not `aria-hidden="true"`). Verify: `npm test` fails; failing tests: the backdrop calls the close report.
+- [x] 2.30 Backdrop rendered while closed (the backdrop `div` is rendered even when the drawer is closed). Verify: `npm test` fails; failing tests: rendering while closed renders nothing at all; open then closed then open renders the full state, then nothing, then the full state again.
+- [x] 2.31 Audio description id moved to the label (the `aria-describedby` on the "Audio cues" switch points at the label span instead of the description span). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; the audio switch is checked and described when audio is on; the visual hints switch is checked and described when hints are on; a click changes no value and the full state follows new settings.
+- [x] 2.32 Hints description id moved to the label (the `aria-describedby` on the "Visual hints" switch points at the label span instead of the description span). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; the audio switch is checked and described when audio is on; the visual hints switch is checked and described when hints are on; a click changes no value and the full state follows new settings.
+- [x] 2.33 Selected "5" reports 9 (the "5 consonants" button reports 9 when the letter set is 5). Verify: `npm test` fails; failing tests: the letter set group reports 5 when the 5 button is clicked, selected or not.
+- [x] 2.34 Selected "Female" reports "male" (the "Female" button reports "male" when voice is female). Verify: `npm test` fails; failing tests: the voice group reports female when the Female button is clicked, selected or not.
+- [x] 2.35 Selected "20" reports 40 (the "20" button reports 40 when session length is 20). Verify: `npm test` fails; failing tests: the session length group reports 20 when the 20 button is clicked, selected or not; the session length group reports 60 when the 60 button is clicked, selected or not.
+- [x] 2.36 Heading rendered as h3 (the "Settings" heading is an `h3` instead of `h2`, both opening and closing tag). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; a click changes no value and the full state follows new settings.
+- [x] 2.37 Groups rendered before the switches (the three groups are rendered before the two switches). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; a click changes no value and the full state follows new settings.
+- [x] 2.38 Close report called during render (the close report is invoked when the drawer renders, not only on a backdrop or close button click). Verify: `npm test` fails; failing tests: the open dialog renders the full state; open then closed then open renders the full state, then nothing, then the full state again; the backdrop calls the close report; the close button calls the close report; a click inside the dialog does not close; the audio switch is checked and described when audio is on; the visual hints switch is checked and described when hints are on; both switches are clicked in both states and the values stay unchanged; the letter set group reports 5 when the 5 button is clicked, selected or not; the letter set group reports 9 when the 9 button is clicked, selected or not; the voice group reports female when the Female button is clicked, selected or not; the voice group reports male when the Male button is clicked, selected or not; the session length group reports 20 when the 20 button is clicked, selected or not; the session length group reports 40 when the 40 button is clicked, selected or not; the session length group reports 60 when the 60 button is clicked, selected or not; a click changes no value and the full state follows new settings.
 
 ## 3. Verification
 
-- [ ] 3.1 Run `npm run format:check`, `npm run lint`, `npm test`,
+- [x] 3.1 Run `npm run format:check`, `npm run lint`, `npm test`,
   `npm run build` and `openspec validate settings-drawer --strict` from
   the project root; all pass.
 

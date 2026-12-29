@@ -10,8 +10,8 @@ and each control reports only its own callback.
 ## ADDED Requirements
 
 ### Requirement: the full state of the open dialog
-While open, the drawer SHALL render the full state in DOM order: dialog,
-backdrop, level-2 "Settings" heading, "Close settings" button, "Audio
+While open, the drawer SHALL render the full state in DOM order: backdrop,
+dialog, level-2 "Settings" heading, "Close settings" button, "Audio
 cues" switch, "Visual hints" switch, "Letter set" group, "Spoken voice"
 group, "Session length" group, footer note. Every `aria-checked` and
 `aria-pressed` follows the settings. Baseline: audio off, hints on,
