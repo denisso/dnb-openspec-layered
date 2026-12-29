@@ -23,8 +23,8 @@ progress summary"`, not `role="dialog"` and not `aria-modal`. The
 channel cards and the totals row are plain elements without accessible
 names; tests locate them by their visible text content ("Position",
 "Sound", "Hits", "Misses", "False alarms", the accuracy values and the
-count lines). The meter has `aria-label="N-back level meter"`. The
-close button has no visible text; it is named "Close summary" via
+count lines). The bars grid carries `aria-label="N-back level meter"`.
+The close button has no visible text; it is named "Close summary" via
 `aria-label` and its only child is the `aria-hidden` `X` icon.
 
 ## Goals / Non-Goals
@@ -41,8 +41,9 @@ close button has no visible text; it is named "Close summary" via
   alarms, plain elements without accessible names, found by visible
   text) summing both channels, the level meter (current level
   secondary, levels up to best cleared primary, the rest empty, with
-  "Best: {best}-back" and `aria-label="N-back level meter"`), and the
-  "Next block" button whose `ArrowRight` icon is `aria-hidden="true"`.
+  "Best: {best}-back" and the bars grid `aria-label="N-back level
+  meter"`), and the "Next block" button whose `ArrowRight` icon is
+  `aria-hidden="true"`.
 - The close button calls only `onClose`; "Next block" calls only
   `onNextBlock`.
 - Audio off: the sound card shows "Muted" and "Silent mode"; totals
@@ -95,10 +96,11 @@ close button has no visible text; it is named "Close summary" via
   `aria-hidden`), the cards are `div`s with the visible texts "Position"
   and "Sound", the totals row is a `div` with three cells whose visible
   texts are "Hits", "Misses" and "False alarms", the meter is a `div`
-  with `aria-label="N-back level meter"` containing the "Level meter
-  (80%+ both channels)" label, the "Best: {best}-back" label, four bar
-  `div`s and four label `span`s, and the footer is a `footer` with the
-  "Next block" `button`. Every element keeps the reference class names.
+  containing the "Level meter (80%+ both channels)" label, the "Best:
+  {best}-back" label, a bars `div` (`aria-label="N-back level meter"`)
+  with four bar `div`s, and a labels `div` with the level labels 1, 2,
+  3, 4, and the footer is a `footer` with the "Next block" `button`.
+  Every element keeps the reference class names.
 - The level meter bars use distinct colors: the current level is the
   secondary color, cleared levels (up to best) are the primary color,
   and the rest are the empty color. The current level wins over

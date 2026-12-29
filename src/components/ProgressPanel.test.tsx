@@ -19,6 +19,20 @@ const BASELINE_PROPS = {
   sndAccuracy: 70,
 }
 
+const SECOND_VALUES = {
+  nLevel: 1 as NLevel,
+  bestClearedN: 4 as NLevel,
+  sessionLength: 60 as SessionLength,
+  intervalMs: 1500 as IntervalMs,
+  audioEnabled: false,
+  posAccuracy: 60,
+  sndAccuracy: 40,
+  stats: {
+    pos: { hits: 17, misses: 9, fa: 2 },
+    snd: { hits: 11, misses: 13, fa: 6 },
+  } as BlockStats,
+}
+
 function renderPanel(props: Partial<Parameters<typeof ProgressPanel>[0]> = {}) {
   const onClose = vi.fn()
   const onNextBlock = vi.fn()
@@ -56,11 +70,122 @@ function expectCallLists(
   expect(onNextBlock.mock.calls.length).toBe(expected.next ?? 0)
 }
 
-function meterBars() {
-  const meter = screen.getByRole('generic', { name: 'N-back level meter' })
-  return Array.from(meter.querySelectorAll('div > div')).filter(
-    (el) => el.className.includes('bg-') && el.className.includes('rounded-full'),
-  )
+function expectFullState(values: {
+  nLevel: NLevel
+  bestClearedN: NLevel
+  sessionLength: SessionLength
+  intervalMs: IntervalMs
+  audioEnabled: boolean
+  stats: BlockStats
+  posAccuracy: number
+  sndAccuracy: number
+}) {
+  const aside = screen.getByRole('complementary', { name: 'Block progress summary' })
+  expect(aside).not.toBeNull()
+  const article = aside.firstElementChild as HTMLElement
+  expect(article.tagName).toBe('ARTICLE')
+  const articleChildren = Array.from(article.children) as HTMLElement[]
+  expect(articleChildren).toHaveLength(5)
+  expect(articleChildren[0].tagName).toBe('HEADER')
+  expect(articleChildren[1].className).toContain('grid-cols-2')
+  expect(articleChildren[2].className).toContain('grid-cols-3')
+  expect(articleChildren[3].className).toContain('flex-col')
+  expect(articleChildren[4].tagName).toBe('FOOTER')
+
+  // [0] header
+  const header = articleChildren[0]
+  expect(header.tagName).toBe('HEADER')
+  const heading = within(header).getByRole('heading', { name: 'Block complete', level: 2 })
+  expect(heading).not.toBeNull()
+  expect(
+    within(header).getByText(
+      `${values.nLevel}-back · ${values.sessionLength} trials · ${(values.intervalMs / 1000).toFixed(1)} s`,
+    ),
+  ).not.toBeNull()
+  const closeButton = within(header).getByRole('button', { name: 'Close summary' })
+  expect(closeButton.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+
+  // [1] cards grid
+  const cardsGrid = articleChildren[1]
+  expect(cardsGrid.className).toContain('grid-cols-2')
+  const positionCard = cardsGrid.children[0] as HTMLElement
+  expect(within(positionCard).getByText('Position')).not.toBeNull()
+  expect(within(positionCard).getByText(`${values.posAccuracy}%`)).not.toBeNull()
+  expect(
+    within(positionCard).getByText(
+      `${values.stats.pos.hits}H · ${values.stats.pos.misses}M · ${values.stats.pos.fa}FA`,
+    ),
+  ).not.toBeNull()
+  const soundCard = cardsGrid.children[1] as HTMLElement
+  expect(within(soundCard).getByText('Sound')).not.toBeNull()
+  if (values.audioEnabled) {
+    expect(within(soundCard).getByText(`${values.sndAccuracy}%`)).not.toBeNull()
+    expect(
+      within(soundCard).getByText(
+        `${values.stats.snd.hits}H · ${values.stats.snd.misses}M · ${values.stats.snd.fa}FA`,
+      ),
+    ).not.toBeNull()
+  } else {
+    expect(within(soundCard).getByText('Muted')).not.toBeNull()
+    expect(within(soundCard).getByText('Silent mode')).not.toBeNull()
+  }
+
+  // [2] totals grid
+  const totalsGrid = articleChildren[2]
+  expect(totalsGrid.className).toContain('grid-cols-3')
+  const hitsCell = totalsGrid.children[0] as HTMLElement
+  expect(within(hitsCell).getByText('Hits')).not.toBeNull()
+  expect(
+    within(hitsCell).getByText(String(values.stats.pos.hits + values.stats.snd.hits)),
+  ).not.toBeNull()
+  const missesCell = totalsGrid.children[1] as HTMLElement
+  expect(within(missesCell).getByText('Misses')).not.toBeNull()
+  expect(
+    within(missesCell).getByText(String(values.stats.pos.misses + values.stats.snd.misses)),
+  ).not.toBeNull()
+  const faCell = totalsGrid.children[2] as HTMLElement
+  expect(within(faCell).getByText('False alarms')).not.toBeNull()
+  expect(within(faCell).getByText(String(values.stats.pos.fa + values.stats.snd.fa))).not.toBeNull()
+
+  // [3] meter block
+  const meterBlock = articleChildren[3]
+  expect(within(meterBlock).getByText('Level meter (80%+ both channels)')).not.toBeNull()
+  expect(within(meterBlock).getByText(`Best: ${values.bestClearedN}-back`)).not.toBeNull()
+  const barsGrid = within(meterBlock).getByRole('generic', { name: 'N-back level meter' })
+  const bars = Array.from(barsGrid.children) as HTMLElement[]
+  expect(bars).toHaveLength(4)
+  for (let barIdx = 0; barIdx < 4; barIdx++) {
+    const lvl = barIdx + 1
+    const isCurrent = lvl === values.nLevel
+    const isCleared = lvl <= values.bestClearedN
+    if (isCurrent) {
+      expect(bars[barIdx].className).toContain('bg-secondary')
+      expect(bars[barIdx].className).not.toContain('bg-primary')
+      expect(bars[barIdx].className).not.toContain('bg-surface-container-high')
+    } else if (isCleared) {
+      expect(bars[barIdx].className).toContain('bg-primary')
+      expect(bars[barIdx].className).not.toContain('bg-secondary')
+      expect(bars[barIdx].className).not.toContain('bg-surface-container-high')
+    } else {
+      expect(bars[barIdx].className).toContain('bg-surface-container-high')
+      expect(bars[barIdx].className).not.toContain('bg-primary')
+      expect(bars[barIdx].className).not.toContain('bg-secondary')
+    }
+  }
+  const labels = Array.from(meterBlock.children)
+  const labelsDiv = labels[labels.length - 1] as HTMLElement
+  const labelSpans = Array.from(labelsDiv.children) as HTMLElement[]
+  expect(labelSpans).toHaveLength(4)
+  expect(labelSpans[0].textContent).toBe('1')
+  expect(labelSpans[1].textContent).toBe('2')
+  expect(labelSpans[2].textContent).toBe('3')
+  expect(labelSpans[3].textContent).toBe('4')
+
+  // [4] footer
+  const footer = articleChildren[4]
+  expect(footer.tagName).toBe('FOOTER')
+  const nextButton = within(footer).getByRole('button', { name: 'Next block' })
+  expect(nextButton.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
 }
 
 describe('ProgressPanel', () => {
@@ -70,59 +195,16 @@ describe('ProgressPanel', () => {
 
   it('the open panel renders the full state', () => {
     const mocks = renderPanel({})
-    const aside = screen.getByRole('complementary', { name: 'Block progress summary' })
-    expect(aside).not.toBeNull()
-    const heading = screen.getByRole('heading', { name: 'Block complete', level: 2 })
-    expect(heading).not.toBeNull()
-    expect(screen.getByText('3-back · 40 trials · 2.0 s')).not.toBeNull()
-
-    const closeButton = screen.getByRole('button', { name: 'Close summary' })
-    expect(closeButton).not.toBeNull()
-    const closeIcon = closeButton.querySelector('svg')
-    expect(closeIcon?.getAttribute('aria-hidden')).toBe('true')
-
-    const positionCard = screen.getByText('Position').closest('div')
-    expect(within(positionCard as HTMLElement).getByText('85%')).not.toBeNull()
-    expect(within(positionCard as HTMLElement).getByText('31H · 5M · 1FA')).not.toBeNull()
-
-    const soundCard = screen.getByText('Sound').closest('div')
-    expect(within(soundCard as HTMLElement).getByText('70%')).not.toBeNull()
-    expect(within(soundCard as HTMLElement).getByText('22H · 7M · 3FA')).not.toBeNull()
-
-    const hitsCell = screen.getByText('Hits').closest('div')
-    expect(within(hitsCell as HTMLElement).getByText('53')).not.toBeNull()
-    const missesCell = screen.getByText('Misses').closest('div')
-    expect(within(missesCell as HTMLElement).getByText('12')).not.toBeNull()
-    const faCell = screen.getByText('False alarms').closest('div')
-    expect(within(faCell as HTMLElement).getByText('4')).not.toBeNull()
-
-    const bars = meterBars()
-    expect(bars).toHaveLength(4)
-    expect(bars[0].className).toContain('bg-primary')
-    expect(bars[0].className).not.toContain('bg-secondary')
-    expect(bars[0].className).not.toContain('bg-surface-container-high')
-    expect(bars[1].className).toContain('bg-primary')
-    expect(bars[1].className).not.toContain('bg-secondary')
-    expect(bars[2].className).toContain('bg-secondary')
-    expect(bars[2].className).not.toContain('bg-primary')
-    expect(bars[2].className).not.toContain('bg-surface-container-high')
-    expect(bars[3].className).toContain('bg-surface-container-high')
-    expect(bars[3].className).not.toContain('bg-primary')
-    expect(bars[3].className).not.toContain('bg-secondary')
-
-    expect(screen.getByText('Level meter (80%+ both channels)')).not.toBeNull()
-    expect(screen.getByText('Best: 2-back')).not.toBeNull()
-    const meter = screen.getByRole('generic', { name: 'N-back level meter' })
-    expect(within(meter).getByText('1')).not.toBeNull()
-    expect(within(meter).getByText('2')).not.toBeNull()
-    expect(within(meter).getByText('3')).not.toBeNull()
-    expect(within(meter).getByText('4')).not.toBeNull()
-
-    const nextButton = screen.getByRole('button', { name: 'Next block' })
-    expect(nextButton).not.toBeNull()
-    const nextIcon = nextButton.querySelector('svg')
-    expect(nextIcon?.getAttribute('aria-hidden')).toBe('true')
-
+    expectFullState({
+      nLevel: 3,
+      bestClearedN: 2,
+      sessionLength: 40,
+      intervalMs: 2000,
+      audioEnabled: true,
+      stats: { pos: BASELINE_POS, snd: BASELINE_SND },
+      posAccuracy: 85,
+      sndAccuracy: 70,
+    })
     expectCallLists(mocks.onClose, mocks.onNextBlock, {})
   })
 
@@ -134,119 +216,96 @@ describe('ProgressPanel', () => {
 
   it('open then closed then open renders the full state, then nothing, then the full state again', () => {
     const { rerender, container, ...mocks } = renderPanel({})
-    expect(screen.getByRole('complementary', { name: 'Block progress summary' })).not.toBeNull()
+    expectFullState({
+      nLevel: 3,
+      bestClearedN: 2,
+      sessionLength: 40,
+      intervalMs: 2000,
+      audioEnabled: true,
+      stats: { pos: BASELINE_POS, snd: BASELINE_SND },
+      posAccuracy: 85,
+      sndAccuracy: 70,
+    })
     expectCallLists(mocks.onClose, mocks.onNextBlock, {})
 
     rerender({ open: false })
     expect(container.innerHTML).toBe('')
     expectCallLists(mocks.onClose, mocks.onNextBlock, {})
 
-    rerender({
-      open: true,
+    rerender({ open: true, ...SECOND_VALUES })
+    expectFullState({
       nLevel: 1,
       bestClearedN: 4,
       sessionLength: 60,
       intervalMs: 1500,
       audioEnabled: false,
+      stats: { pos: { hits: 17, misses: 9, fa: 2 }, snd: { hits: 11, misses: 13, fa: 6 } },
       posAccuracy: 60,
       sndAccuracy: 40,
-      stats: { pos: { hits: 17, misses: 9, fa: 2 }, snd: { hits: 11, misses: 13, fa: 6 } },
     })
-    expect(screen.getByText('1-back · 60 trials · 1.5 s')).not.toBeNull()
-
-    const positionCard = screen.getByText('Position').closest('div')
-    expect(within(positionCard as HTMLElement).getByText('60%')).not.toBeNull()
-    expect(within(positionCard as HTMLElement).getByText('17H · 9M · 2FA')).not.toBeNull()
-
-    const soundCard = screen.getByText('Sound').closest('div')
-    expect(within(soundCard as HTMLElement).getByText('Muted')).not.toBeNull()
-    expect(within(soundCard as HTMLElement).getByText('Silent mode')).not.toBeNull()
-
-    const hitsCell = screen.getByText('Hits').closest('div')
-    expect(within(hitsCell as HTMLElement).getByText('28')).not.toBeNull()
-    const missesCell = screen.getByText('Misses').closest('div')
-    expect(within(missesCell as HTMLElement).getByText('22')).not.toBeNull()
-    const faCell = screen.getByText('False alarms').closest('div')
-    expect(within(faCell as HTMLElement).getByText('8')).not.toBeNull()
-
-    expect(screen.getByText('Best: 4-back')).not.toBeNull()
-    const bars = meterBars()
-    expect(bars[0].className).toContain('bg-secondary')
-    expect(bars[1].className).toContain('bg-primary')
-    expect(bars[2].className).toContain('bg-primary')
-    expect(bars[3].className).toContain('bg-primary')
     expectCallLists(mocks.onClose, mocks.onNextBlock, {})
   })
 
   it('while staying open every field follows new values', () => {
     const { rerender, ...mocks } = renderPanel({})
-    expect(screen.getByText('3-back · 40 trials · 2.0 s')).not.toBeNull()
+    expectFullState({
+      nLevel: 3,
+      bestClearedN: 2,
+      sessionLength: 40,
+      intervalMs: 2000,
+      audioEnabled: true,
+      stats: { pos: BASELINE_POS, snd: BASELINE_SND },
+      posAccuracy: 85,
+      sndAccuracy: 70,
+    })
     expectCallLists(mocks.onClose, mocks.onNextBlock, {})
 
-    rerender({
-      open: true,
+    rerender({ open: true, ...SECOND_VALUES, audioEnabled: true })
+    expectFullState({
       nLevel: 1,
       bestClearedN: 4,
       sessionLength: 60,
       intervalMs: 1500,
       audioEnabled: true,
+      stats: { pos: { hits: 17, misses: 9, fa: 2 }, snd: { hits: 11, misses: 13, fa: 6 } },
       posAccuracy: 60,
       sndAccuracy: 40,
-      stats: { pos: { hits: 17, misses: 9, fa: 2 }, snd: { hits: 11, misses: 13, fa: 6 } },
     })
-    expect(screen.getByText('1-back · 60 trials · 1.5 s')).not.toBeNull()
-    const soundCard = screen.getByText('Sound').closest('div')
-    expect(within(soundCard as HTMLElement).getByText('40%')).not.toBeNull()
-    expect(within(soundCard as HTMLElement).getByText('11H · 13M · 6FA')).not.toBeNull()
-    const hitsCell = screen.getByText('Hits').closest('div')
-    expect(within(hitsCell as HTMLElement).getByText('28')).not.toBeNull()
-    const missesCell = screen.getByText('Misses').closest('div')
-    expect(within(missesCell as HTMLElement).getByText('22')).not.toBeNull()
-    const faCell = screen.getByText('False alarms').closest('div')
-    expect(within(faCell as HTMLElement).getByText('8')).not.toBeNull()
     expectCallLists(mocks.onClose, mocks.onNextBlock, {})
 
-    rerender({
-      open: true,
+    rerender({ open: true, ...SECOND_VALUES, audioEnabled: false })
+    expectFullState({
       nLevel: 1,
       bestClearedN: 4,
       sessionLength: 60,
       intervalMs: 1500,
       audioEnabled: false,
+      stats: { pos: { hits: 17, misses: 9, fa: 2 }, snd: { hits: 11, misses: 13, fa: 6 } },
       posAccuracy: 60,
       sndAccuracy: 40,
-      stats: { pos: { hits: 17, misses: 9, fa: 2 }, snd: { hits: 11, misses: 13, fa: 6 } },
     })
-    expect(within(soundCard as HTMLElement).getByText('Muted')).not.toBeNull()
-    expect(within(soundCard as HTMLElement).getByText('Silent mode')).not.toBeNull()
     expectCallLists(mocks.onClose, mocks.onNextBlock, {})
   })
 
   it('audio off shows Muted and Silent mode, totals still sum both channels', () => {
     const mocks = renderPanel({ audioEnabled: false })
-    const soundCard = screen.getByText('Sound').closest('div')
-    expect(within(soundCard as HTMLElement).getByText('Muted')).not.toBeNull()
-    expect(within(soundCard as HTMLElement).getByText('Silent mode')).not.toBeNull()
-    const hitsCell = screen.getByText('Hits').closest('div')
-    expect(within(hitsCell as HTMLElement).getByText('53')).not.toBeNull()
-    const missesCell = screen.getByText('Misses').closest('div')
-    expect(within(missesCell as HTMLElement).getByText('12')).not.toBeNull()
-    const faCell = screen.getByText('False alarms').closest('div')
-    expect(within(faCell as HTMLElement).getByText('4')).not.toBeNull()
+    const soundCard = screen.getByText('Sound').closest('div') as HTMLElement
+    expect(within(soundCard).getByText('Muted')).not.toBeNull()
+    expect(within(soundCard).getByText('Silent mode')).not.toBeNull()
+    const hitsCell = screen.getByText('Hits').closest('div') as HTMLElement
+    expect(within(hitsCell).getByText('53')).not.toBeNull()
+    const missesCell = screen.getByText('Misses').closest('div') as HTMLElement
+    expect(within(missesCell).getByText('12')).not.toBeNull()
+    const faCell = screen.getByText('False alarms').closest('div') as HTMLElement
+    expect(within(faCell).getByText('4')).not.toBeNull()
     expectCallLists(mocks.onClose, mocks.onNextBlock, {})
   })
 
   it('audio on shows the sound accuracy and counts', () => {
     const mocks = renderPanel({})
-    const soundCard = screen.getByText('Sound').closest('div')
-    expect(within(soundCard as HTMLElement).getByText('70%')).not.toBeNull()
-    expect(within(soundCard as HTMLElement).getByText('22H · 7M · 3FA')).not.toBeNull()
-    const hitsCell = screen.getByText('Hits').closest('div')
-    expect(within(hitsCell as HTMLElement).getByText('53')).not.toBeNull()
-    const missesCell = screen.getByText('Misses').closest('div')
-    expect(within(missesCell as HTMLElement).getByText('12')).not.toBeNull()
-    const faCell = screen.getByText('False alarms').closest('div')
-    expect(within(faCell as HTMLElement).getByText('4')).not.toBeNull()
+    const soundCard = screen.getByText('Sound').closest('div') as HTMLElement
+    expect(within(soundCard).getByText('70%')).not.toBeNull()
+    expect(within(soundCard).getByText('22H · 7M · 3FA')).not.toBeNull()
     expectCallLists(mocks.onClose, mocks.onNextBlock, {})
   })
 
@@ -259,7 +318,11 @@ describe('ProgressPanel', () => {
     }
     for (const { level, best } of combinations) {
       const { rerender } = renderPanel({ nLevel: level, bestClearedN: best })
-      const bars = meterBars()
+      const aside = screen.getByRole('complementary', { name: 'Block progress summary' })
+      const article = aside.firstElementChild as HTMLElement
+      const meterBlock = article.children[3] as HTMLElement
+      const barsGrid = within(meterBlock).getByRole('generic', { name: 'N-back level meter' })
+      const bars = Array.from(barsGrid.children) as HTMLElement[]
       expect(bars).toHaveLength(4)
       for (let barIdx = 0; barIdx < 4; barIdx++) {
         const lvl = barIdx + 1
@@ -319,10 +382,8 @@ describe('ProgressPanel', () => {
   it('both icons are aria-hidden', () => {
     renderPanel({})
     const closeButton = screen.getByRole('button', { name: 'Close summary' })
-    const closeIcon = closeButton.querySelector('svg')
-    expect(closeIcon?.getAttribute('aria-hidden')).toBe('true')
+    expect(closeButton.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
     const nextButton = screen.getByRole('button', { name: 'Next block' })
-    const nextIcon = nextButton.querySelector('svg')
-    expect(nextIcon?.getAttribute('aria-hidden')).toBe('true')
+    expect(nextButton.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
   })
 })

@@ -14,9 +14,9 @@ only its own callback.
 While open, the panel SHALL render the full state in DOM order: aside,
 article, header, the "Position" card, the "Sound" card, the totals row
 (Hits, Misses, False alarms), the level meter, the footer. The meter
-order is: label, best, bars, level labels. Scenarios use the baseline
-values unless stated and refer to "the full state" as defined in the
-first scenario.
+order is: label, best, the bars grid (aria-label="N-back level meter"),
+the level labels 1, 2, 3, 4. Scenarios use the baseline values unless
+stated and refer to "the full state" as defined in the first scenario.
 
 #### Scenario: the open panel renders the full state
 - **WHEN** the panel is rendered open with the baseline values

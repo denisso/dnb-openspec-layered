@@ -132,7 +132,7 @@ export function ProgressPanel({
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 pt-1" aria-label="N-back level meter">
+        <div className="flex flex-col gap-2 pt-1">
           <div className="flex items-center justify-between gap-2">
             <span className="font-label text-[12px] leading-[16px] tracking-[0.2px] font-semibold text-on-surface-variant">
               Level meter (80%+ both channels)
@@ -141,7 +141,7 @@ export function ProgressPanel({
               Best: {bestClearedN}-back
             </span>
           </div>
-          <div className="grid grid-cols-4 gap-1">
+          <div className="grid grid-cols-4 gap-1" aria-label="N-back level meter">
             {N_LEVELS.map((lvl) => {
               let barColor = 'bg-surface-container-high'
               if (lvl === nLevel) barColor = 'bg-secondary'

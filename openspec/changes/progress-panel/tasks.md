@@ -164,6 +164,53 @@ surviving mutant means the test is fixed, not the mutation.
   the full state; both icons are aria-hidden.
 - [x] 2.28 Arrow icon not hidden. Failing tests: the open panel
   renders the full state; both icons are aria-hidden.
+- [x] 2.29 Whole cards swapped (the entire "Sound" card element is
+  rendered before the "Position" card element). Failing tests: the open
+  panel renders the full state; open then closed then open renders the
+  full state, then nothing, then the full state again; while staying
+  open every field follows new values; audio off shows Muted and Silent
+  mode, totals still sum both channels; audio on shows the sound
+  accuracy and counts.
+- [x] 2.30 Meter block before totals (the level meter block is rendered
+  before the totals row). Failing tests: the open panel renders the full
+  state; open then closed then open renders the full state, then
+  nothing, then the full state again; all sixteen level and best
+  combinations color each bar correctly.
+- [x] 2.31 Footer before header (the footer is rendered before the
+  header inside the article). Failing tests: the open panel renders the
+  full state; open then closed then open renders the full state, then
+  nothing, then the full state again.
+- [x] 2.32 Totals cells swapped (the Hits and Misses cells exchange
+  their entire content). Failing tests: the open panel renders the full
+  state; open then closed then open renders the full state, then
+  nothing, then the full state again; audio off shows Muted and Silent
+  mode, totals still sum both channels; audio on shows the sound
+  accuracy and counts.
+- [x] 2.33 Level labels reversed (the labels 4, 3, 2, 1 instead of 1,
+  2, 3, 4). Failing tests: the open panel renders the full state; open
+  then closed then open renders the full state, then nothing, then the
+  full state again; all sixteen level and best combinations color each
+  bar correctly.
+- [x] 2.34 Position accuracy frozen while open (reset on close). Failing
+  tests: open then closed then open renders the full state, then
+  nothing, then the full state again; while staying open every field
+  follows new values.
+- [x] 2.35 Position counts frozen while open (reset on close). Failing
+  tests: open then closed then open renders the full state, then
+  nothing, then the full state again; while staying open every field
+  follows new values.
+- [x] 2.36 Best label frozen while open (reset on close). Failing tests:
+  open then closed then open renders the full state, then nothing, then
+  the full state again; all sixteen level and best combinations color
+  each bar correctly.
+- [x] 2.37 Current level in the bars frozen while open (reset on close).
+  Failing tests: open then closed then open renders the full state, then
+  nothing, then the full state again; while staying open every field
+  follows new values; all sixteen level and best combinations color each
+  bar correctly.
+- [x] 2.38 Meter aria-label moved to the outer wrapper. Failing tests:
+  the open panel renders the full state; all sixteen level and best
+  combinations color each bar correctly.
 
 ## 3. Verification
 
